@@ -12,7 +12,7 @@ import { RequireDueno } from '@/features/auth/RequireDueno'
 import { FinanzasPage } from '@/features/finanzas/FinanzasPage'
 import { GastoNuevoPage } from '@/features/gastos/GastoNuevoPage'
 import { GastosPage } from '@/features/gastos/GastosPage'
-import { HoyPage } from '@/features/hoy/HoyPage'
+import { InicioPage } from '@/features/inicio/InicioPage'
 import { CompraPage } from '@/features/inventario/CompraPage'
 import { IngredientePage } from '@/features/inventario/IngredientePage'
 import { InventarioPage } from '@/features/inventario/InventarioPage'
@@ -33,7 +33,7 @@ export const router = createBrowserRouter([
       </RequireDueno>
     ),
     children: [
-      { index: true, element: <HoyPage /> },
+      { index: true, element: <InicioPage /> },
       { path: 'pedidos', element: <PedidosPage /> },
       { path: 'pedidos/nuevo', element: <NuevoPedidoPage /> },
       { path: 'pedidos/:id', element: <PedidoDetallePage /> },

@@ -99,7 +99,7 @@ export function IngredienteForm({
         </div>
       </div>
       <p id="ing-minimo-ayuda" className="-mt-2 text-xs text-muted-foreground">
-        Al llegar al mínimo aparece un aviso en "Hoy". Déjalo vacío para no recibir avisos.
+        Al llegar al mínimo aparece un aviso en "Inicio". Déjalo vacío para no recibir avisos.
       </p>
       <div className="flex gap-2">
         {onCancelar && (

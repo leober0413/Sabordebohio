@@ -16,6 +16,7 @@ import { supabase } from '@/lib/supabase'
 export const clavesPedidos = {
   todos: ['pedidos'] as const,
   hoy: () => ['pedidos', 'hoy'] as const,
+  pendientes: () => ['pedidos', 'pendientes'] as const,
   dia: (fecha: string) => ['pedidos', 'dia', fecha] as const,
   detalle: (id: string) => ['pedidos', 'detalle', id] as const,
 }
@@ -34,6 +35,23 @@ export function usePedidosHoy() {
         .select('*')
         .in('estado', ['pendiente', 'listo'])
         .lte('fecha_entrega', hoySD())
+      if (error) throw error
+      return data.map(aPedido)
+    },
+  })
+}
+
+/** Todo lo que falta entregar, de cualquier fecha, para el inicio (FR-034). */
+export function usePedidosPendientes() {
+  return useQuery({
+    queryKey: clavesPedidos.pendientes(),
+    refetchInterval: REFRESCO_MS,
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('v_pedidos')
+        .select('*')
+        .in('estado', ['pendiente', 'listo'])
+        .order('fecha_entrega')
       if (error) throw error
       return data.map(aPedido)
     },

@@ -78,6 +78,7 @@ No hay sistemas externos ni procesos automáticos en el MVP.
 | FR-031 | "Hoy" también muestra los pedidos **atrasados** (fecha pasada y no entregados), destacados. | D1 | Un pedido de ayer pendiente aparece arriba, marcado como atrasado. | Must |
 | FR-032 | "Hoy" muestra el total de catibías a preparar por producto para los pedidos pendientes del día. | D1, D2 | Con pedidos de 3 + 4 de pollo, muestra "Pollo: 7". | Should |
 | FR-033 | El dueño puede ver pedidos de otros días (próximos y pasados) y filtrarlos por estado. | MVP-2 | Se puede ver la lista de mañana. | Must |
+| FR-034 | La pantalla inicial es un **tablero** (DEC-008) que, además de lo de hoy (FR-030 a FR-032), resume lo que falta entregar —pedidos *pendientes* y *listos* de cualquier fecha—: indicadores (pedidos, catibías, faltan por producir, por cobrar); **producción por sabor** (requeridas, hechas = stock, faltan, % cubierto); y **lo pendiente por cliente** (catibías por sabor, unidades, total y por cobrar). | Pedido del dueño (2026-12-10), a partir de su Excel de pedidos de diciembre | Con pedidos pendientes de 48 de pollo y 36 de res, y stock de 88 de pollo y 21 de res: Pollo "Cubierto" (sobran 40) y Res "Faltan 15" (58%). | Should |
 
 ### Pagos y fiado (D3)
 

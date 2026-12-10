@@ -358,3 +358,32 @@ El dueño pidió ver un registro de lo que pasa en el sistema. Ya existían `cre
 - Empieza vacía en producción: no hay historial de antes de esta migración.
 - Si se agrega una tabla o columna editable, hay que revisar su trigger y `describir.ts`.
 
+
+## DEC-008 — El inicio es un tablero con lo de hoy dentro
+
+- **Status:** ADOPTED (2026-12-10 — pedido del dueño)
+- **Date:** 2026-12-10
+- **Domain:** ui
+- **Related decisions:** FR-030, FR-031, FR-032, FR-034, NFR-U-001
+
+### Decision
+
+La pantalla inicial pasa de "Hoy" a **Inicio**: conserva arriba las alertas y los pedidos de hoy con sus botones (*Listo* / *Entregar*), y suma un tablero con indicadores, producción por sabor y lo pendiente por cliente. Las "requeridas" son los pedidos *pendientes* y *listos* de cualquier fecha (lo que falta entregar); las "hechas" son el stock actual. Se calcula en la app sobre `v_pedidos` y `v_stock_productos`, sin migración.
+
+### Context
+
+Los dueños llevaban en un Excel una tabla dinámica por cliente y una hoja "Requeridas · Hechas · Faltan · %" por sabor para planear la producción de diciembre. Pidieron verlo en la app como pantalla de inicio.
+
+### Alternatives
+
+| Alternativa | Estado | Razón |
+|---|---|---|
+| Tablero con lo de hoy dentro | ADOPTED | Elegido por el dueño; no se pierde el acceso de un toque a los pedidos de hoy (NFR-U-001). |
+| Tablero solo, "Hoy" como pantalla aparte | REJECTED | Un paso más para la acción más frecuente. |
+| Ampliar Finanzas | REJECTED | El dueño lo quiere al abrir la app; Finanzas mira lo vendido, no lo que falta entregar. |
+| Contar como requeridos también los entregados del mes (como el Excel) | REJECTED | El dueño eligió solo los pendientes. |
+
+### Consequences
+
+- Las catibías de un pedido *listo* siguen en el stock hasta entregarlo (BR-005), por eso cuentan como requeridas y como hechas.
+- La pantalla consulta todos los pedidos por entregar cada 30 s; si algún día son cientos, pasar el cálculo a una vista o RPC.

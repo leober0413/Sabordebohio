@@ -90,6 +90,7 @@ Fases 3 y 4 son independientes entre sí después de la 2.
 - Actividad: registro de quién hizo qué y cuándo, con antes → después (FR-083, DEC-007).
 - Clientes sin duplicar por teléfono (FR-013) y "+12" para contar por docenas en pedidos y tandas.
 - Cantidad en los gastos: cantidad × precio por unidad (FR-064).
+- Tablero de inicio: producción por sabor y pendiente por cliente (FR-034, DEC-008).
 
 ## Después del MVP (no planificado)
 

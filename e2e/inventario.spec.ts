@@ -34,7 +34,7 @@ test('conteo bajo el mínimo muestra la alerta y la compra la quita', async ({ p
   await expect(page.getByText('Compra registrada · 5 por RD$750.00')).toBeVisible()
 
   await page.goto('/')
-  await expect(page.getByRole('heading', { name: 'Hoy', exact: true })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Inicio', exact: true })).toBeVisible()
   // El ingrediente Queso (en lb) ya no alerta; el sabor Queso puede alertar aparte.
   await expect(page.getByText(/Queso \([\d.]+ lb\)/)).toHaveCount(0)
 })

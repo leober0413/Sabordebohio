@@ -64,24 +64,24 @@ test('la dueña nueva cambia la contraseña temporal paso a paso', async ({ page
   await expect(page.getByText('Paso 3 de 3')).toBeVisible()
   await expect(page.getByText(ANA.email)).toBeVisible()
   await page.getByRole('button', { name: 'Empezar a usar la app' }).click()
-  await expect(page.getByRole('heading', { name: 'Hoy', exact: true })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Inicio', exact: true })).toBeVisible()
 
   // Ya no vuelve: ni al recargar ni al entrar otra vez con la contraseña nueva.
   await page.reload()
-  await expect(page.getByRole('heading', { name: 'Hoy', exact: true })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Inicio', exact: true })).toBeVisible()
   await page.goto('/ajustes')
   await page.getByRole('button', { name: 'Cerrar sesión' }).click()
   await entrar(page, { email: ANA.email, password: NUEVA })
-  await expect(page.getByRole('heading', { name: 'Hoy', exact: true })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Inicio', exact: true })).toBeVisible()
   await expect(page.getByRole('heading', { name: 'Hola, Ana' })).toHaveCount(0)
 })
 
 test('"Ahora no" deja usar la app y la guía vuelve al abrirla otra vez', async ({ page }) => {
   await entrar(page, ANA)
   await page.getByRole('button', { name: 'Ahora no' }).click()
-  await expect(page.getByRole('heading', { name: 'Hoy', exact: true })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Inicio', exact: true })).toBeVisible()
   await page.reload()
-  await expect(page.getByRole('heading', { name: 'Hoy', exact: true })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Inicio', exact: true })).toBeVisible()
 
   // Otra pestaña es como abrir la app de nuevo: la sesión sigue y la guía vuelve.
   const otra = await page.context().newPage()

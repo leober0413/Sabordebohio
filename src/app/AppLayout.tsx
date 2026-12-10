@@ -23,7 +23,7 @@ import { cn } from '@/lib/utils'
 
 // docs/ui-ux.md §4: celular con barra inferior, PC con menú lateral.
 const LATERAL = [
-  { to: '/', label: 'Hoy', Icono: House, end: true },
+  { to: '/', label: 'Inicio', Icono: House, end: true },
   { to: '/pedidos', label: 'Pedidos', Icono: CalendarCheck },
   { to: '/fiado', label: 'Fiado', Icono: HandCoins },
   { to: '/clientes', label: 'Clientes', Icono: Users },
@@ -137,7 +137,7 @@ export function AppLayout() {
           className="fixed inset-x-0 bottom-0 z-30 border-t bg-background/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden"
         >
           <ul className="grid h-16 grid-cols-5 items-center">
-            <ItemInferior to="/" label="Hoy" Icono={House} end />
+            <ItemInferior to="/" label="Inicio" Icono={House} end />
             <ItemInferior to="/pedidos" label="Pedidos" Icono={CalendarCheck} />
             <li className="flex justify-center">
               <button

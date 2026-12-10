@@ -13,5 +13,5 @@ export async function entrar(page: Page, cuenta: { email: string; password: stri
 
 export async function entrarComoDueno(page: Page) {
   await entrar(page, DUENO)
-  await expect(page.getByRole('heading', { name: 'Hoy', exact: true })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Inicio', exact: true })).toBeVisible()
 }
