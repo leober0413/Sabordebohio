@@ -32,7 +32,7 @@ test('pedido de 8 catibías: total, listo, entregar y el stock baja 8', async ({
   await page.getByRole('button', { name: 'Guardar pedido' }).click()
 
   // Vuelve a Hoy con el pedido.
-  await expect(page.getByRole('heading', { name: 'Hoy', exact: true })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Inicio', exact: true })).toBeVisible()
   const tarjeta = page.getByRole('article').filter({ hasText: cliente })
   await expect(tarjeta).toContainText('8 Pollo')
   await expect(tarjeta).toContainText('RD$367.00')

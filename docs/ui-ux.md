@@ -42,7 +42,7 @@
 
 | Celular (barra inferior) | PC (menú lateral) |
 |---|---|
-| Hoy · Pedidos · **[+]** · Inventario · Más | Hoy · Pedidos · Clientes / Fiado · Inventario · Gastos · Finanzas · Ajustes |
+| Inicio · Pedidos · **[+]** · Inventario · Más | Inicio · Pedidos · Clientes / Fiado · Inventario · Gastos · Finanzas · Ajustes |
 
 "Más" agrupa en el celular: Clientes / Fiado, Gastos, Finanzas, Actividad, Ajustes (productos, precios, categorías, mínimos, cuenta).
 
@@ -59,8 +59,12 @@ El botón **[+]** central abre un menú rápido: *Nuevo pedido* (principal) · *
 - Guía de 3 pasos a pantalla completa: bienvenida con el nombre → contraseña nueva (con consejos) → "¡Listo!" con el correo para entrar. "Ahora no" deja usar la app y la guía vuelve al abrirla otra vez.
 - La marca `clave_temporal` la pone `crear-dueno.yml` y se quita al cambiar la contraseña (también desde Ajustes). Solo guía; los permisos siguen en RLS.
 
-**Hoy** (inicio)
+**Inicio** (tablero, DEC-008; antes "Hoy")
 - Franja de alertas: atrasados (rojo) y stock bajo (ámbar), cada una toca para ver detalle.
+- Indicadores de lo que falta entregar: pedidos, catibías, faltan por producir y por cobrar (FR-034).
+- **Producción**: por sabor, requeridas en los pedidos por entregar frente a hechas (stock), con barra, "Faltan N" o "Cubierto" y el %.
+- **Por cliente**: tabla con catibías por sabor, unidades, total y por cobrar de lo pendiente; cada nombre lleva a su ficha.
+- En PC: lo de hoy a la izquierda, Producción a la derecha y Por cliente a todo el ancho debajo.
 - "A preparar hoy": Pollo 7 · Res 4 · Queso 3 (FR-032).
 - Lista de pedidos del día por hora: cliente, productos, total, estado de pago. Botón de acción según estado (*Listo* → *Entregar*). Deslizar para cobrar.
 
