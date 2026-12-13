@@ -25,10 +25,10 @@ export function SaboresCard() {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Sabores</CardTitle>
+        <CardTitle>Sabores y hojuelas</CardTitle>
         <CardDescription>
-          El mínimo de stock avisa cuando quedan pocas catibías hechas. Un sabor desactivado no
-          aparece en pedidos nuevos.
+          Cada sabor se vende crudo o frito. El mínimo de stock avisa cuando quedan pocas catibías u
+          hojuelas hechas. Lo desactivado no aparece en pedidos nuevos.
         </CardDescription>
       </CardHeader>
       <CardContent className="flex flex-col gap-5">
@@ -138,6 +138,9 @@ function SaborFila({ producto }: { producto: Producto }) {
         <p className={cn('font-medium', !producto.activo && 'text-muted-foreground')}>
           {producto.nombre}
         </p>
+        {producto.tipo === 'hojuela' && (
+          <p className="text-xs text-muted-foreground">Masa sin relleno · de 6 en 6</p>
+        )}
         {!producto.activo && <p className="text-xs text-muted-foreground">Desactivado</p>}
       </div>
       <Button

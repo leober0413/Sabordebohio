@@ -38,11 +38,14 @@ export function EditarPedidoPage() {
           productos={productos.data.filter(
             (p) => p.activo || pedido.data!.lineas.some((l) => l.producto_id === p.id),
           )}
-          config={config.data}
+          listas={config.data}
           valoresIniciales={{
             clienteId: pedido.data.cliente_id,
             cantidades: Object.fromEntries(
-              pedido.data.lineas.map((l) => [l.producto_id, l.cantidad]),
+              pedido.data.lineas.filter((l) => !l.frita).map((l) => [l.producto_id, l.cantidad]),
+            ),
+            fritas: Object.fromEntries(
+              pedido.data.lineas.filter((l) => l.frita).map((l) => [l.producto_id, l.cantidad]),
             ),
             fechaEntrega: pedido.data.fecha_entrega,
             horaEntrega: pedido.data.hora_entrega?.slice(0, 5) ?? '',

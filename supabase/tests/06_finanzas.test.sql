@@ -23,7 +23,7 @@ grant execute on all functions in schema pg_temp to authenticated;
 select set_config('request.jwt.claims', '{"sub":"11111111-1111-4111-8111-111111111111","role":"authenticated"}', true);
 set local role authenticated;
 
-update public.config_precios set precio_suelta = 50, precio_docena = 550, minimo_docena = 6, redondeo = 1;
+update public.config_precios set precio_suelta = 50, precio_docena = 550, minimo_docena = 6, redondeo = 1 where grupo = 'cruda';
 insert into public.productos (nombre, orden) values ('F-Pollo', 99);
 with c as (insert into public.clientes (nombre) values ('Cliente Finanzas') returning id) insert into t select 'cli', id from c;
 

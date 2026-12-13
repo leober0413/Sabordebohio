@@ -258,6 +258,12 @@ function describirStock(e: EntradaActividad, antes: Foto, despues: Foto): Descri
   }
 }
 
+const LISTA_PRECIOS: Record<string, string> = {
+  cruda: 'Catibías crudas',
+  frita: 'Catibías fritas',
+  hojuela: 'Hojuelas',
+}
+
 function describirCatalogo(e: EntradaActividad, antes: Foto, despues: Foto): Descripcion | null {
   const area: Area = 'catalogo'
   if (e.entidad === 'precios') {
@@ -266,7 +272,8 @@ function describirCatalogo(e: EntradaActividad, antes: Foto, despues: Foto): Des
     return {
       area,
       titulo: 'Cambió la lista de precios',
-      detalle: null,
+      // Hay una lista por grupo (BR-013): dice cuál cambió.
+      detalle: LISTA_PRECIOS[String(despues.grupo)] ?? null,
       cambios,
       enlace: '/ajustes',
     }

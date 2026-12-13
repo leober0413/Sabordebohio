@@ -132,13 +132,13 @@ isOneToOne: false
                   ]
                 },"config_precios": {
                   Row: {
-                    "actualizado_en": string,"actualizado_por": string | null,"id": number,"minimo_docena": number,"precio_docena": number,"precio_suelta": number | null,"redondeo": number
+                    "actualizado_en": string,"actualizado_por": string | null,"grupo": Database["public"]['Enums']["grupo_precio"],"id": number,"minimo_docena": number,"multiplo": number,"precio_docena": number,"precio_suelta": number | null,"redondeo": number
                   }
                   Insert: {
-                    "actualizado_en"?: string,"actualizado_por"?: string | null,"id"?: number,"minimo_docena"?: number,"precio_docena": number,"precio_suelta"?: number | null,"redondeo"?: number
+                    "actualizado_en"?: string,"actualizado_por"?: string | null,"grupo": Database["public"]['Enums']["grupo_precio"],"id"?: number,"minimo_docena"?: number,"multiplo"?: number,"precio_docena": number,"precio_suelta"?: number | null,"redondeo"?: number
                   }
                   Update: {
-                    "actualizado_en"?: string,"actualizado_por"?: string | null,"id"?: number,"minimo_docena"?: number,"precio_docena"?: number,"precio_suelta"?: number | null,"redondeo"?: number
+                    "actualizado_en"?: string,"actualizado_por"?: string | null,"grupo"?: Database["public"]['Enums']["grupo_precio"],"id"?: number,"minimo_docena"?: number,"multiplo"?: number,"precio_docena"?: number,"precio_suelta"?: number | null,"redondeo"?: number
                   }
                   Relationships: [
                     {
@@ -318,13 +318,13 @@ isOneToOne: false
                   ]
                 },"pedido_lineas": {
                   Row: {
-                    "cantidad": number,"creado_en": string,"id": string,"pedido_id": string,"producto_id": string
+                    "cantidad": number,"creado_en": string,"frita": boolean,"id": string,"pedido_id": string,"producto_id": string
                   }
                   Insert: {
-                    "cantidad": number,"creado_en"?: string,"id"?: string,"pedido_id": string,"producto_id": string
+                    "cantidad": number,"creado_en"?: string,"frita"?: boolean,"id"?: string,"pedido_id": string,"producto_id": string
                   }
                   Update: {
-                    "cantidad"?: number,"creado_en"?: string,"id"?: string,"pedido_id"?: string,"producto_id"?: string
+                    "cantidad"?: number,"creado_en"?: string,"frita"?: boolean,"id"?: string,"pedido_id"?: string,"producto_id"?: string
                   }
                   Relationships: [
                     {
@@ -355,13 +355,13 @@ isOneToOne: false
                   ]
                 },"pedidos": {
                   Row: {
-                    "actualizado_en": string,"cliente_id": string,"costo_envio": number,"creado_en": string,"creado_por": string,"entregado_en": string | null,"estado": Database["public"]['Enums']["estado_pedido"],"fecha_entrega": string,"hora_entrega": string | null,"id": string,"notas": string | null,"precio_docena_aplicado": number,"precio_suelta_aplicado": number | null,"redondeo_aplicado": number,"subtotal": number,"tarifa": Database["public"]['Enums']["tarifa_aplicada"],"tipo_entrega": Database["public"]['Enums']["tipo_entrega"],"total": number,"unidades": number,"version": number
+                    "actualizado_en": string,"cliente_id": string,"costo_envio": number,"creado_en": string,"creado_por": string,"entregado_en": string | null,"estado": Database["public"]['Enums']["estado_pedido"],"fecha_entrega": string,"hora_entrega": string | null,"id": string,"notas": string | null,"precio_docena_aplicado": number | null,"precio_suelta_aplicado": number | null,"precios": NonNullable<Json>,"redondeo_aplicado": number | null,"subtotal": number,"tarifa": Database["public"]['Enums']["tarifa_aplicada"] | null,"tipo_entrega": Database["public"]['Enums']["tipo_entrega"],"total": number,"unidades": number,"version": number
                   }
                   Insert: {
-                    "actualizado_en"?: string,"cliente_id": string,"costo_envio"?: number,"creado_en"?: string,"creado_por"?: string,"entregado_en"?: string | null,"estado"?: Database["public"]['Enums']["estado_pedido"],"fecha_entrega": string,"hora_entrega"?: string | null,"id"?: string,"notas"?: string | null,"precio_docena_aplicado": number,"precio_suelta_aplicado"?: number | null,"redondeo_aplicado": number,"subtotal": number,"tarifa": Database["public"]['Enums']["tarifa_aplicada"],"tipo_entrega"?: Database["public"]['Enums']["tipo_entrega"],"total": number,"unidades": number,"version"?: number
+                    "actualizado_en"?: string,"cliente_id": string,"costo_envio"?: number,"creado_en"?: string,"creado_por"?: string,"entregado_en"?: string | null,"estado"?: Database["public"]['Enums']["estado_pedido"],"fecha_entrega": string,"hora_entrega"?: string | null,"id"?: string,"notas"?: string | null,"precio_docena_aplicado"?: number | null,"precio_suelta_aplicado"?: number | null,"precios"?: NonNullable<Json>,"redondeo_aplicado"?: number | null,"subtotal": number,"tarifa"?: Database["public"]['Enums']["tarifa_aplicada"] | null,"tipo_entrega"?: Database["public"]['Enums']["tipo_entrega"],"total": number,"unidades": number,"version"?: number
                   }
                   Update: {
-                    "actualizado_en"?: string,"cliente_id"?: string,"costo_envio"?: number,"creado_en"?: string,"creado_por"?: string,"entregado_en"?: string | null,"estado"?: Database["public"]['Enums']["estado_pedido"],"fecha_entrega"?: string,"hora_entrega"?: string | null,"id"?: string,"notas"?: string | null,"precio_docena_aplicado"?: number,"precio_suelta_aplicado"?: number | null,"redondeo_aplicado"?: number,"subtotal"?: number,"tarifa"?: Database["public"]['Enums']["tarifa_aplicada"],"tipo_entrega"?: Database["public"]['Enums']["tipo_entrega"],"total"?: number,"unidades"?: number,"version"?: number
+                    "actualizado_en"?: string,"cliente_id"?: string,"costo_envio"?: number,"creado_en"?: string,"creado_por"?: string,"entregado_en"?: string | null,"estado"?: Database["public"]['Enums']["estado_pedido"],"fecha_entrega"?: string,"hora_entrega"?: string | null,"id"?: string,"notas"?: string | null,"precio_docena_aplicado"?: number | null,"precio_suelta_aplicado"?: number | null,"precios"?: NonNullable<Json>,"redondeo_aplicado"?: number | null,"subtotal"?: number,"tarifa"?: Database["public"]['Enums']["tarifa_aplicada"] | null,"tipo_entrega"?: Database["public"]['Enums']["tipo_entrega"],"total"?: number,"unidades"?: number,"version"?: number
                   }
                   Relationships: [
                     {
@@ -399,13 +399,13 @@ isOneToOne: false
                   ]
                 },"productos": {
                   Row: {
-                    "activo": boolean,"creado_en": string,"id": string,"nombre": string,"orden": number,"stock_minimo": number | null
+                    "activo": boolean,"creado_en": string,"id": string,"nombre": string,"orden": number,"stock_minimo": number | null,"tipo": Database["public"]['Enums']["tipo_producto"]
                   }
                   Insert: {
-                    "activo"?: boolean,"creado_en"?: string,"id"?: string,"nombre": string,"orden"?: number,"stock_minimo"?: number | null
+                    "activo"?: boolean,"creado_en"?: string,"id"?: string,"nombre": string,"orden"?: number,"stock_minimo"?: number | null,"tipo"?: Database["public"]['Enums']["tipo_producto"]
                   }
                   Update: {
-                    "activo"?: boolean,"creado_en"?: string,"id"?: string,"nombre"?: string,"orden"?: number,"stock_minimo"?: number | null
+                    "activo"?: boolean,"creado_en"?: string,"id"?: string,"nombre"?: string,"orden"?: number,"stock_minimo"?: number | null,"tipo"?: Database["public"]['Enums']["tipo_producto"]
                   }
                   Relationships: [
                     
@@ -441,7 +441,7 @@ isOneToOne: false
                   ]
                 },"v_pedidos": {
                   Row: {
-                    "actualizado_en": string | null,"atrasado": boolean | null,"cliente_id": string | null,"cliente_nombre": string | null,"cliente_telefono": string | null,"costo_envio": number | null,"creado_en": string | null,"creado_por": string | null,"entregado_en": string | null,"estado": Database["public"]['Enums']["estado_pedido"] | null,"estado_pago": Database["public"]['Enums']["estado_pago"] | null,"fecha_entrega": string | null,"hora_entrega": string | null,"id": string | null,"lineas": Json | null,"notas": string | null,"pagado": number | null,"precio_docena_aplicado": number | null,"precio_suelta_aplicado": number | null,"redondeo_aplicado": number | null,"saldo": number | null,"subtotal": number | null,"tarifa": Database["public"]['Enums']["tarifa_aplicada"] | null,"tipo_entrega": Database["public"]['Enums']["tipo_entrega"] | null,"total": number | null,"unidades": number | null,"version": number | null
+                    "actualizado_en": string | null,"atrasado": boolean | null,"cliente_id": string | null,"cliente_nombre": string | null,"cliente_telefono": string | null,"costo_envio": number | null,"creado_en": string | null,"creado_por": string | null,"entregado_en": string | null,"estado": Database["public"]['Enums']["estado_pedido"] | null,"estado_pago": Database["public"]['Enums']["estado_pago"] | null,"fecha_entrega": string | null,"hora_entrega": string | null,"id": string | null,"lineas": Json | null,"notas": string | null,"pagado": number | null,"precio_docena_aplicado": number | null,"precio_suelta_aplicado": number | null,"precios": Json | null,"redondeo_aplicado": number | null,"saldo": number | null,"subtotal": number | null,"tarifa": Database["public"]['Enums']["tarifa_aplicada"] | null,"tipo_entrega": Database["public"]['Enums']["tipo_entrega"] | null,"total": number | null,"unidades": number | null,"version": number | null
                   }
                   Relationships: [
                     {
@@ -480,7 +480,7 @@ isOneToOne: false
                   ]
                 },"v_stock_productos": {
                   Row: {
-                    "activo": boolean | null,"bajo_minimo": boolean | null,"id": string | null,"negativo": boolean | null,"nombre": string | null,"orden": number | null,"stock": number | null,"stock_minimo": number | null
+                    "activo": boolean | null,"bajo_minimo": boolean | null,"id": string | null,"negativo": boolean | null,"nombre": string | null,"orden": number | null,"stock": number | null,"stock_minimo": number | null,"tipo": Database["public"]['Enums']["tipo_producto"] | null
                   }
                   Relationships: [
                     
@@ -501,11 +501,12 @@ isOneToOne: false
 "hora_entrega": string | null,
 "id": string,
 "notas": string | null,
-"precio_docena_aplicado": number,
+"precio_docena_aplicado": number | null,
 "precio_suelta_aplicado": number | null,
-"redondeo_aplicado": number,
+"precios": NonNullable<Json>,
+"redondeo_aplicado": number | null,
 "subtotal": number,
-"tarifa": Database["public"]['Enums']["tarifa_aplicada"],
+"tarifa": Database["public"]['Enums']["tarifa_aplicada"] | null,
 "tipo_entrega": Database["public"]['Enums']["tipo_entrega"],
 "total": number,
 "unidades": number,
@@ -571,7 +572,7 @@ isOneToOne: false
         isSetofReturn: false
       } },
 "calcular_precio":
-{ Args: { "unidades": number }; Returns: {
+{ Args: { "grupo"?: Database["public"]['Enums']["grupo_precio"],"unidades": number }; Returns: {
               "precio_docena": number,"precio_suelta": number,"redondeo": number,"subtotal": number,"tarifa": Database["public"]['Enums']["tarifa_aplicada"]
             }[]
                            },
@@ -588,11 +589,12 @@ isOneToOne: false
 "hora_entrega": string | null,
 "id": string,
 "notas": string | null,
-"precio_docena_aplicado": number,
+"precio_docena_aplicado": number | null,
 "precio_suelta_aplicado": number | null,
-"redondeo_aplicado": number,
+"precios": NonNullable<Json>,
+"redondeo_aplicado": number | null,
 "subtotal": number,
-"tarifa": Database["public"]['Enums']["tarifa_aplicada"],
+"tarifa": Database["public"]['Enums']["tarifa_aplicada"] | null,
 "tipo_entrega": Database["public"]['Enums']["tipo_entrega"],
 "total": number,
 "unidades": number,
@@ -617,11 +619,12 @@ isOneToOne: false
 "hora_entrega": string | null,
 "id": string,
 "notas": string | null,
-"precio_docena_aplicado": number,
+"precio_docena_aplicado": number | null,
 "precio_suelta_aplicado": number | null,
-"redondeo_aplicado": number,
+"precios": NonNullable<Json>,
+"redondeo_aplicado": number | null,
 "subtotal": number,
-"tarifa": Database["public"]['Enums']["tarifa_aplicada"],
+"tarifa": Database["public"]['Enums']["tarifa_aplicada"] | null,
 "tipo_entrega": Database["public"]['Enums']["tipo_entrega"],
 "total": number,
 "unidades": number,
@@ -716,7 +719,7 @@ isOneToOne: false
                            }
           }
           Enums: {
-            "estado_pago": "pendiente"|"parcial"|"pagado","estado_pedido": "pendiente"|"listo"|"entregado"|"cancelado","metodo_pago": "efectivo"|"transferencia","tarifa_aplicada": "suelta"|"docena","tipo_entrega": "recoge"|"delivery","tipo_mov_ingrediente": "compra"|"ajuste"|"conteo","tipo_mov_producto": "tanda"|"entrega"|"reverso_entrega"|"hecho_al_momento"|"ajuste"
+            "estado_pago": "pendiente"|"parcial"|"pagado","estado_pedido": "pendiente"|"listo"|"entregado"|"cancelado","grupo_precio": "cruda"|"frita"|"hojuela","metodo_pago": "efectivo"|"transferencia","tarifa_aplicada": "suelta"|"docena","tipo_entrega": "recoge"|"delivery","tipo_mov_ingrediente": "compra"|"ajuste"|"conteo","tipo_mov_producto": "tanda"|"entrega"|"reverso_entrega"|"hecho_al_momento"|"ajuste","tipo_producto": "catibia"|"hojuela"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -836,7 +839,7 @@ export const Constants = {
           }
         },"public": {
           Enums: {
-            "estado_pago": ["pendiente", "parcial", "pagado"],"estado_pedido": ["pendiente", "listo", "entregado", "cancelado"],"metodo_pago": ["efectivo", "transferencia"],"tarifa_aplicada": ["suelta", "docena"],"tipo_entrega": ["recoge", "delivery"],"tipo_mov_ingrediente": ["compra", "ajuste", "conteo"],"tipo_mov_producto": ["tanda", "entrega", "reverso_entrega", "hecho_al_momento", "ajuste"]
+            "estado_pago": ["pendiente", "parcial", "pagado"],"estado_pedido": ["pendiente", "listo", "entregado", "cancelado"],"grupo_precio": ["cruda", "frita", "hojuela"],"metodo_pago": ["efectivo", "transferencia"],"tarifa_aplicada": ["suelta", "docena"],"tipo_entrega": ["recoge", "delivery"],"tipo_mov_ingrediente": ["compra", "ajuste", "conteo"],"tipo_mov_producto": ["tanda", "entrega", "reverso_entrega", "hecho_al_momento", "ajuste"],"tipo_producto": ["catibia", "hojuela"]
           }
         }
 } as const

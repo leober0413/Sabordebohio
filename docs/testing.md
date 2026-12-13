@@ -43,6 +43,16 @@
 | 8 con redondeo 10 | 370 |
 | 3 sin precio suelta configurado | error "Configura el precio suelta" |
 
+- Casos de grupos (BR-013; fritas: suelta RD$65, docena RD$750; hojuelas: docena RD$450, de 6 en 6), en `supabase/tests/10_hojuelas_fritas.test.sql` y `src/lib/precio.test.ts`:
+
+| Caso | Esperado |
+|---|---|
+| 1 / 5 / 6 / 7 / 12 fritas | 65 / 325 / 375 / 438 / 750 |
+| 6 / 12 / 18 hojuelas | 225 / 450 / 675 |
+| 3 u 8 hojuelas | error "Las hojuelas se venden de 6 en 6" |
+| 6 crudas + 6 fritas + 6 hojuelas | 875 |
+| 4 crudas + 2 fritas | 330 (cada grupo con su tarifa) |
+
 ### 2. Lógica del frontend — Vitest
 
 - `src/lib/precio.ts` (cálculo en vivo) con la **misma tabla** de casos que la prueba SQL.

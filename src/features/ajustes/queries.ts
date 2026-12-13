@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
 
 import { mensajeError } from '@/lib/errores'
+import type { ConfigPrecios, Grupo } from '@/lib/precio'
 import { supabase } from '@/lib/supabase'
 import type { Database } from '@/types/database'
 
@@ -16,6 +17,25 @@ export type ProductoUpdate = Pick<
   'nombre' | 'activo' | 'stock_minimo' | 'orden'
 >
 
+/** Una lista de precios por grupo: crudas, fritas y hojuelas (BR-013). */
+export type ListasPrecios = Record<Grupo, ConfigPreciosRow>
+
+export const NOMBRE_LISTA: Record<Grupo, string> = {
+  cruda: 'Catibías crudas',
+  frita: 'Catibías fritas',
+  hojuela: 'Hojuelas',
+}
+
+export function aConfigPrecios(fila: ConfigPreciosRow): ConfigPrecios {
+  return {
+    precioSuelta: fila.precio_suelta,
+    precioDocena: fila.precio_docena,
+    minimoDocena: fila.minimo_docena,
+    redondeo: fila.redondeo,
+    multiplo: fila.multiplo,
+  }
+}
+
 const claves = {
   config: ['config_precios'] as const,
   productos: ['productos'] as const,
@@ -24,10 +44,14 @@ const claves = {
 export function useConfigPrecios() {
   return useQuery({
     queryKey: claves.config,
-    queryFn: async () => {
-      const { data, error } = await supabase.from('config_precios').select('*').eq('id', 1).single()
+    queryFn: async (): Promise<ListasPrecios> => {
+      const { data, error } = await supabase.from('config_precios').select('*').order('id')
       if (error) throw error
-      return data
+      const listas = Object.fromEntries(data.map((f) => [f.grupo, f])) as Partial<ListasPrecios>
+      if (!listas.cruda || !listas.frita || !listas.hojuela) {
+        throw new Error('Falta una lista de precios.')
+      }
+      return listas as ListasPrecios
     },
   })
 }
@@ -35,19 +59,21 @@ export function useConfigPrecios() {
 export function useGuardarConfigPrecios() {
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: async (cambios: ConfigPreciosUpdate) => {
+    mutationFn: async ({ grupo, cambios }: { grupo: Grupo; cambios: ConfigPreciosUpdate }) => {
       const { data, error } = await supabase
         .from('config_precios')
         .update(cambios)
-        .eq('id', 1)
+        .eq('grupo', grupo)
         .select('*')
         .single()
       if (error) throw error
       return data
     },
     onSuccess: (data) => {
-      queryClient.setQueryData(claves.config, data)
-      toast.success('Lista de precios guardada')
+      queryClient.setQueryData<ListasPrecios>(claves.config, (listas) =>
+        listas ? { ...listas, [data.grupo]: data } : listas,
+      )
+      toast.success(`Precios de ${NOMBRE_LISTA[data.grupo].toLowerCase()} guardados`)
     },
     onError: (error) => toast.error(mensajeError(error)),
     onSettled: () => queryClient.invalidateQueries({ queryKey: claves.config }),

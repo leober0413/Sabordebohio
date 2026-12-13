@@ -33,16 +33,17 @@ test('un gasto registrado, anulado y restaurado aparece en Actividad', async ({ 
 test('cambiar un precio muestra el antes → después', async ({ page }) => {
   await entrarComoDueno(page)
   await page.goto('/ajustes')
-  const docena = page.getByLabel('Precio de la docena (RD$)')
+  const crudas = page.getByRole('region', { name: 'Catibías crudas' })
+  const docena = crudas.getByLabel('Precio de la docena (RD$)')
   await expect(docena).toHaveValue('550')
   await docena.fill('575')
-  await page.getByRole('button', { name: 'Guardar precios' }).click()
-  await expect(page.getByText('Lista de precios guardada')).toBeVisible()
+  await crudas.getByRole('button', { name: 'Guardar precios' }).click()
+  await expect(page.getByText('Precios de catibías crudas guardados')).toBeVisible()
 
   // Deja la base como estaba para las demás pruebas.
   await docena.fill('550')
-  await page.getByRole('button', { name: 'Guardar precios' }).click()
-  await expect(page.getByText('Lista de precios guardada').first()).toBeVisible()
+  await crudas.getByRole('button', { name: 'Guardar precios' }).click()
+  await expect(page.getByText('Precios de catibías crudas guardados').first()).toBeVisible()
 
   await page.goto('/actividad?ver=catalogo')
   const cambio = page

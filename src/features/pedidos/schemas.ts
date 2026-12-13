@@ -5,7 +5,10 @@ const MONTO = /^\d+(\.\d{1,2})?$/
 export const pedidoSchema = z
   .object({
     clienteId: z.string().min(1, 'Elige un cliente.'),
+    /** Crudas y hojuelas, por producto. */
     cantidades: z.record(z.string(), z.number().int().min(0).optional()),
+    /** Catibías fritas, por sabor (BR-013). */
+    fritas: z.record(z.string(), z.number().int().min(0).optional()),
     fechaEntrega: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Elige la fecha de entrega.'),
     horaEntrega: z.string().regex(/^(\d{2}:\d{2}(:\d{2})?)?$/, 'Hora no válida.'),
     tipoEntrega: z.enum(['recoge', 'delivery']),
@@ -19,7 +22,7 @@ export const pedidoSchema = z
     pagoMetodo: z.enum(['efectivo', 'transferencia']),
     pagoMonto: z.string().trim(),
   })
-  .refine((v) => totalUnidades(v.cantidades) > 0, {
+  .refine((v) => totalUnidades(v.cantidades) + totalUnidades(v.fritas) > 0, {
     path: ['cantidades'],
     message: 'Agrega al menos una catibía.',
   })

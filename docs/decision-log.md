@@ -359,6 +359,36 @@ El dueño pidió ver un registro de lo que pasa en el sistema. Ya existían `cre
 - Si se agrega una tabla o columna editable, hay que revisar su trigger y `describir.ts`.
 
 
+## DEC-009 — Fritas y hojuelas: grupos de precio con su propia lista
+
+- **Status:** ADOPTED (2026-12-13 — reglas confirmadas por el dueño)
+- **Date:** 2026-12-13
+- **Domain:** datos, precios
+- **Related decisions:** BR-001, BR-002, BR-012, BR-013, FR-005, FR-006
+
+### Decision
+
+`config_precios` pasa de una fila a una por grupo (`cruda`, `frita`, `hojuela`), con la misma regla de BR-012 y un `multiplo` (hojuelas: 6). `productos.tipo` distingue sabores (`catibia`) de hojuelas (`hojuela`) y no se cambia después de crear. Las fritas no son productos: son una marca `frita` en la línea del pedido, así un sabor puede ir crudo y frito en el mismo pedido y las fritas se descuentan del stock de su sabor sin tocar `cambiar_estado`. `calcular_precio(unidades, grupo)` cobra cada grupo y `privado.cotizar` los suma; el pedido guarda el detalle en `pedidos.precios` (jsonb) y las columnas de tarifa de antes quedan con la de las crudas (vacías si no hay crudas).
+
+### Context
+
+El negocio vende hojuelas (la masa sin relleno) y catibías fritas, que tienen otro precio. La app solo tenía sabores con una lista única que sumaba todas las unidades, así que no había forma correcta de registrarlas.
+
+### Alternatives
+
+| Alternativa | Estado | Razón |
+|---|---|---|
+| Grupos de precio con lista propia; fritas como marca de la línea | ADOPTED | Refleja las reglas del dueño y no duplica sabores ni stock. |
+| Fritas como productos aparte ("Pollo frita") | REJECTED | Duplica cada sabor y obliga a mover stock entre productos al freír. |
+| Precio fijo por unidad para lo que no es catibía | REJECTED | Las fritas tienen precio suelta y de docena, igual que las crudas. |
+| Crear hojuelas como un sabor más | REJECTED | Se cobrarían como catibías y entrarían en la docena de las crudas. |
+
+### Consequences
+
+- En un pedido, crudas, fritas y hojuelas no se juntan para llegar a la docena: 4 crudas + 2 fritas = 200 + 130.
+- La migración crea el producto "Hojuelas"; si ya existía uno con ese nombre, pasa a ser de tipo hojuela.
+- "Hoy" muestra las fritas aparte ("Pollo frita: 6"); la producción por sabor del inicio cuenta crudas y fritas juntas, porque las dos salen del mismo stock.
+
 ## DEC-008 — El inicio es un tablero con lo de hoy dentro
 
 - **Status:** ADOPTED (2026-12-10 — pedido del dueño)

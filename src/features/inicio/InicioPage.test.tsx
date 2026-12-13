@@ -47,7 +47,9 @@ function pedido(parcial: Partial<Pedido>): Pedido {
     saldo: 275,
     estado_pago: 'pendiente',
     creado_en: '2026-10-06T10:00:00Z',
-    lineas: [{ producto_id: 'p', nombre: 'Pollo', cantidad: 3 }],
+    lineas: [
+      { producto_id: 'p', nombre: 'Pollo', cantidad: 3, frita: false, tipo: 'catibia' as const },
+    ],
     ...parcial,
   } as Pedido
 }
@@ -65,7 +67,15 @@ describe('InicioPage', () => {
       pedido({ cliente_nombre: 'Ana', atrasado: true, fecha_entrega: '2026-10-05' }),
       pedido({
         cliente_nombre: 'Juan',
-        lineas: [{ producto_id: 'p', nombre: 'Pollo', cantidad: 4 }],
+        lineas: [
+          {
+            producto_id: 'p',
+            nombre: 'Pollo',
+            cantidad: 4,
+            frita: false,
+            tipo: 'catibia' as const,
+          },
+        ],
       }),
     ]
     // FR-063: alertas de sabores e ingredientes.
@@ -112,8 +122,14 @@ describe('InicioPage', () => {
         total: 600,
         saldo: 600,
         lineas: [
-          { producto_id: 'p', nombre: 'Pollo', cantidad: 6 },
-          { producto_id: 'r', nombre: 'Res', cantidad: 6 },
+          {
+            producto_id: 'p',
+            nombre: 'Pollo',
+            cantidad: 6,
+            frita: false,
+            tipo: 'catibia' as const,
+          },
+          { producto_id: 'r', nombre: 'Res', cantidad: 6, frita: false, tipo: 'catibia' as const },
         ],
       }),
       pedido({
@@ -122,7 +138,15 @@ describe('InicioPage', () => {
         unidades: 12,
         total: 550,
         saldo: 0,
-        lineas: [{ producto_id: 'p', nombre: 'Pollo', cantidad: 12 }],
+        lineas: [
+          {
+            producto_id: 'p',
+            nombre: 'Pollo',
+            cantidad: 12,
+            frita: false,
+            tipo: 'catibia' as const,
+          },
+        ],
       }),
     ]
     renderConProveedores(<InicioPage />)

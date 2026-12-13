@@ -27,11 +27,11 @@ PROVISIONALLY SELECTED — diseño derivado de `requirements.md` (VALIDATED). Se
 | Entidad | Tabla | Descripción |
 |---|---|---|
 | Dueño | `perfiles` | Usuario autorizado; 1:1 con `auth.users`. |
-| Configuración de precios | `config_precios` | Fila única: precio suelta, precio docena, mínimo para docena, redondeo. |
-| Sabor | `productos` | Pollo, res, queso… con stock mínimo opcional. |
+| Configuración de precios | `config_precios` | Una fila por grupo (crudas, fritas, hojuelas, BR-013): precio suelta, precio docena, mínimo para docena, redondeo, múltiplo. |
+| Producto | `productos` | Sabores (pollo, res, queso…) y hojuelas (`tipo`), con stock mínimo opcional. |
 | Cliente | `clientes` | Nombre y teléfono opcional. |
 | Pedido | `pedidos` | Cabecera con entrega, estado, precios aplicados y totales. |
-| Línea de pedido | `pedido_lineas` | Sabor + cantidad. |
+| Línea de pedido | `pedido_lineas` | Producto + cantidad + si va frita. |
 | Pago | `pagos` | Dinero recibido para un pedido. |
 | Abono | `abonos` | Pago de un cliente que se reparte en pagos de varios pedidos. |
 | Tanda | `tandas` | Producción de catibías en un momento dado. |
@@ -83,11 +83,11 @@ create type tipo_mov_ingrediente as enum ('compra', 'ajuste', 'conteo');
 | Tabla | Columnas principales | Restricciones |
 |---|---|---|
 | `perfiles` | `id` (= `auth.users.id`), `nombre` | PK con FK a `auth.users` on delete cascade |
-| `config_precios` | `id smallint` (=1), `precio_suelta numeric(12,2) null`, `precio_docena numeric(12,2)`, `minimo_docena int default 6`, `redondeo int default 1`, `actualizado_en`, `actualizado_por` | `check (id = 1)`; `redondeo in (1,5,10)`; `minimo_docena between 1 and 12`; precios ≥ 0 |
-| `productos` | `nombre`, `activo bool default true`, `stock_minimo int null`, `orden int` | `nombre` único (sin distinguir mayúsculas); `stock_minimo ≥ 0` |
+| `config_precios` | `id smallint` (1–3), `grupo grupo_precio` (`cruda`, `frita`, `hojuela`), `precio_suelta numeric(12,2) null`, `precio_docena numeric(12,2)`, `minimo_docena int default 6`, `redondeo int default 1`, `multiplo int default 1`, `actualizado_en`, `actualizado_por` | 1 = cruda, 2 = frita, 3 = hojuela; `grupo` único; `redondeo in (1,5,10)`; `minimo_docena` y `multiplo` entre 1 y 12; precios ≥ 0. `multiplo` no se edita desde la app (DEC-009). |
+| `productos` | `nombre`, `tipo tipo_producto` (`catibia`, `hojuela`), `activo bool default true`, `stock_minimo int null`, `orden int` | `nombre` único (sin distinguir mayúsculas); `stock_minimo ≥ 0`; `tipo` se elige al crear y un trigger impide cambiarlo |
 | `clientes` | `nombre`, `telefono text null`, `telefono_digitos` (generada: solo los dígitos, sin el 1 del país), `notas`, `activo` | índice para búsqueda por nombre y teléfono; un teléfono por cliente activo (FR-013) |
 | `pedidos` | `cliente_id`, `fecha_entrega date`, `hora_entrega time null`, `tipo_entrega`, `costo_envio numeric(12,2) default 0`, `notas`, `estado default 'pendiente'`, `unidades int`, `tarifa`, `precio_suelta_aplicado`, `precio_docena_aplicado`, `redondeo_aplicado`, `subtotal`, `total`, `entregado_en timestamptz null`, `version int default 1`, `actualizado_en` | `costo_envio = 0` si `recoge`; `total = subtotal + costo_envio`; `entregado_en` no nulo ⇔ `estado = 'entregado'` |
-| `pedido_lineas` | `pedido_id`, `producto_id`, `cantidad int` | `cantidad > 0`; único (`pedido_id`, `producto_id`); on delete cascade desde pedido |
+| `pedido_lineas` | `pedido_id`, `producto_id`, `cantidad int`, `frita bool default false` | `cantidad > 0`; único (`pedido_id`, `producto_id`, `frita`); solo un producto `catibia` puede ir frito; on delete cascade desde pedido |
 | `pagos` | `pedido_id`, `abono_id null`, `monto numeric(12,2)`, `metodo`, `fecha date`, `anulado_en timestamptz null` | `monto > 0` |
 | `abonos` | `cliente_id`, `monto`, `metodo`, `fecha`, `anulado_en null` | `monto > 0` |
 | `tandas` | `fecha date`, `notas` | |
@@ -117,7 +117,7 @@ Supabase expone tablas y vistas por REST para lecturas simples; **toda escritura
 
 | Función | Hace | Reglas |
 |---|---|---|
-| `calcular_precio(unidades int)` → subtotal, tarifa, precios aplicados | Aplica BR-012 con `config_precios`. Error claro si falta el precio suelta y *N* < mínimo. | BR-012 |
+| `calcular_precio(unidades int, grupo grupo_precio default 'cruda')` → subtotal, tarifa, precios aplicados | Aplica BR-012 con la lista del grupo. Error claro si falta el precio suelta y *N* < mínimo, o si *N* no es múltiplo del grupo (hojuelas de 6 en 6). `privado.cotizar` suma los grupos de un pedido y deja el detalle en `pedidos.precios`. | BR-012, BR-013 |
 | `crear_pedido(cliente_id, lineas jsonb, fecha, hora, tipo_entrega, costo_envio, notas, pago jsonb null)` | Inserta pedido + líneas, calcula precio y total en el servidor; opcionalmente registra un pago inicial (incluye "pagado completo"). | FR-020, FR-041, BR-001, BR-002 |
 | `actualizar_pedido(id, version, …mismos campos)` | Solo si no está entregado ni cancelado. Recalcula precios con la config **actual**. Falla con "El pedido fue modificado por otra persona" si `version` no coincide. | FR-024, NFR-R-003 |
 | `cambiar_estado(id, nuevo_estado, hecho_al_momento bool default false)` | `pendiente ↔ listo`; a `entregado` inserta movimientos `entrega` (o `hecho_al_momento` +N/−N) y fija `entregado_en`; de `entregado` a `listo` inserta `reverso_entrega`; `cancelado` revierte stock si hacía falta. No permite cancelar con pagos vigentes. | FR-022, FR-023, FR-025, FR-026, BR-005, BR-006 |

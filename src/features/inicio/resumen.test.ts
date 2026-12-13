@@ -22,6 +22,8 @@ function pedido(cliente: string, fecha: string, lineas: Record<string, number>, 
       producto_id,
       nombre: producto_id,
       cantidad,
+      frita: false,
+      tipo: producto_id === 'hojuelas' ? 'hojuela' : 'catibia',
     })),
   } as unknown as Pedido
 }
@@ -108,8 +110,14 @@ describe('indicadores (FR-034)', () => {
     expect(indicadores(pedidos, produccion)).toEqual({
       pedidos: 4,
       unidades: 108,
+      hojuelas: 0,
       faltan: 15,
       porCobrar: 3000,
     })
+  })
+
+  it('cuenta las hojuelas aparte de las catibías', () => {
+    const conHojuelas = [...pedidos, pedido('Karen', '2026-12-24', { pollo: 6, hojuelas: 12 })]
+    expect(indicadores(conHojuelas, [])).toMatchObject({ unidades: 114, hojuelas: 12 })
   })
 })

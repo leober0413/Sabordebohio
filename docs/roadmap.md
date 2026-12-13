@@ -91,6 +91,7 @@ Fases 3 y 4 son independientes entre sí después de la 2.
 - Clientes sin duplicar por teléfono (FR-013) y "+12" para contar por docenas en pedidos y tandas.
 - Cantidad en los gastos: cantidad × precio por unidad (FR-064).
 - Tablero de inicio: producción por sabor y pendiente por cliente (FR-034, DEC-008).
+- Hojuelas y catibías fritas con su propia lista de precios (FR-005, FR-006, BR-013, DEC-009).
 
 ## Después del MVP (no planificado)
 

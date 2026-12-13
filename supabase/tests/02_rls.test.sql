@@ -48,9 +48,9 @@ select throws_ok(
   '42501', 'No tienes permiso para hacer esto.', 'intruso: no crea pedidos'
 );
 -- Un update sin filas visibles no cambia nada.
-update public.config_precios set precio_docena = 1;
+update public.config_precios set precio_docena = 1 where grupo = 'cruda';
 reset role;
-select is((select precio_docena from public.config_precios), 550.00::numeric, 'intruso: no cambia la lista de precios');
+select is((select precio_docena from public.config_precios where grupo = 'cruda'), 550.00::numeric, 'intruso: no cambia la lista de precios');
 
 -- ---------- dueño ----------
 select set_config('request.jwt.claims', '{"sub":"11111111-1111-4111-8111-111111111111","role":"authenticated"}', true);
@@ -69,8 +69,8 @@ select throws_ok(
   $$delete from public.productos where nombre = 'Guayaba'$$, '42501', null,
   'nada se borra: se desactiva (BR-011)'
 );
-update public.config_precios set precio_docena = 600;
-select is((select actualizado_por from public.config_precios), '11111111-1111-4111-8111-111111111111'::uuid,
+update public.config_precios set precio_docena = 600 where grupo = 'cruda';
+select is((select actualizado_por from public.config_precios where grupo = 'cruda'), '11111111-1111-4111-8111-111111111111'::uuid,
   'config_precios guarda quién la cambió');
 select throws_ok(
   $$update public.categorias_gasto set activo = false where nombre = 'Ingredientes'$$, '22023', null,

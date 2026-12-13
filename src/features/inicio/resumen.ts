@@ -1,5 +1,12 @@
 import type { StockProducto } from '@/features/inventario/queries'
-import type { Pedido } from '@/features/pedidos/tipos'
+import type { LineaPedido, Pedido } from '@/features/pedidos/tipos'
+
+function sumaLineas(pedidos: Pedido[], incluir: (l: LineaPedido) => boolean): number {
+  return pedidos.reduce(
+    (a, p) => a + p.lineas.reduce((b, l) => b + (incluir(l) ? l.cantidad : 0), 0),
+    0,
+  )
+}
 
 /**
  * Cálculos del inicio (FR-034) sobre los pedidos pendientes y listos: lo que
@@ -89,7 +96,10 @@ export function pendientesPorCliente(pedidos: Pedido[]): PendienteCliente[] {
 
 export interface Indicadores {
   pedidos: number
+  /** Catibías (crudas y fritas) por entregar. */
   unidades: number
+  /** Hojuelas por entregar: no son catibías y se cuentan aparte. */
+  hojuelas: number
   faltan: number
   porCobrar: number
 }
@@ -97,7 +107,8 @@ export interface Indicadores {
 export function indicadores(pedidos: Pedido[], produccion: ProduccionSabor[]): Indicadores {
   return {
     pedidos: pedidos.length,
-    unidades: pedidos.reduce((a, p) => a + p.unidades, 0),
+    unidades: sumaLineas(pedidos, (l) => l.tipo !== 'hojuela'),
+    hojuelas: sumaLineas(pedidos, (l) => l.tipo === 'hojuela'),
     faltan: produccion.reduce((a, s) => a + s.faltan, 0),
     porCobrar: pedidos.reduce((a, p) => a + p.saldo, 0),
   }

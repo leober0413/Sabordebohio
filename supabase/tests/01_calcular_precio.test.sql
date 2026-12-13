@@ -8,7 +8,7 @@ select set_config('request.jwt.claims', '{"sub":"11111111-1111-4111-8111-1111111
 set local role authenticated;
 
 -- Config de la tabla: docena 550, mínimo 6, suelta 50, redondeo 1.
-update public.config_precios set precio_docena = 550, minimo_docena = 6, precio_suelta = 50, redondeo = 1;
+update public.config_precios set precio_docena = 550, minimo_docena = 6, precio_suelta = 50, redondeo = 1 where grupo = 'cruda';
 
 select throws_ok(
   'select * from public.calcular_precio(0)', '22023',
@@ -26,13 +26,13 @@ select is((select subtotal from public.calcular_precio(12)), 550.00::numeric, '1
 select is((select subtotal from public.calcular_precio(18)), 825.00::numeric, '18 → 825');
 select is((select subtotal from public.calcular_precio(24)), 1100.00::numeric, '24 → 1100');
 
-update public.config_precios set redondeo = 5;
+update public.config_precios set redondeo = 5 where grupo = 'cruda';
 select is((select subtotal from public.calcular_precio(8)), 365.00::numeric, '8 con redondeo 5 → 365');
 
-update public.config_precios set redondeo = 10;
+update public.config_precios set redondeo = 10 where grupo = 'cruda';
 select is((select subtotal from public.calcular_precio(8)), 370.00::numeric, '8 con redondeo 10 → 370');
 
-update public.config_precios set redondeo = 1, precio_suelta = null;
+update public.config_precios set redondeo = 1, precio_suelta = null where grupo = 'cruda';
 select throws_like(
   'select * from public.calcular_precio(3)',
   'Configura el precio suelta%', '3 sin precio suelta: error claro'
@@ -40,7 +40,7 @@ select throws_like(
 select is((select subtotal from public.calcular_precio(6)), 275.00::numeric, 'sin precio suelta, 6 o más sigue funcionando');
 
 -- Mínimo configurable.
-update public.config_precios set minimo_docena = 4, precio_suelta = 50;
+update public.config_precios set minimo_docena = 4, precio_suelta = 50 where grupo = 'cruda';
 select is((select subtotal from public.calcular_precio(4)), 183.00::numeric, 'mínimo 4: 4 → docena (183.33 → 183)');
 
 -- Otro usuario (sin perfil) no puede usarla.

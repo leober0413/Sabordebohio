@@ -10,6 +10,8 @@ interface StepperProps {
   label: string
   min?: number
   max?: number
+  /** Cuánto suman o quitan − y + (hojuelas: 6). Por defecto 1. */
+  paso?: number
   /** Muestra "+12" para sumar una docena de un toque (pedidos y tandas). */
   conDocena?: boolean
   className?: string
@@ -22,19 +24,21 @@ export function Stepper({
   label,
   min = 0,
   max = 999,
+  paso = 1,
   conDocena = false,
   className,
 }: StepperProps) {
   const fijar = (n: number) => onChange(Math.min(max, Math.max(min, n)))
+  const cuantas = paso === 1 ? 'una' : String(paso)
   return (
     <div className={cn('flex items-center gap-1', className)}>
       <Button
         type="button"
         variant="outline"
         size="icon"
-        aria-label={`Quitar una de ${label}`}
+        aria-label={`Quitar ${cuantas} de ${label}`}
         disabled={value <= min}
-        onClick={() => fijar(value - 1)}
+        onClick={() => fijar(value - paso)}
       >
         <Minus aria-hidden />
       </Button>
@@ -53,9 +57,9 @@ export function Stepper({
         type="button"
         variant="outline"
         size="icon"
-        aria-label={`Agregar una de ${label}`}
+        aria-label={`Agregar ${cuantas} de ${label}`}
         disabled={value >= max}
-        onClick={() => fijar(value + 1)}
+        onClick={() => fijar(value + paso)}
       >
         <Plus aria-hidden />
       </Button>
