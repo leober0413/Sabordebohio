@@ -4,6 +4,7 @@ import {
   ETIQUETA_METODO,
   ETIQUETA_PAGO,
   resumenLineas,
+  resumenTarifas,
 } from '@/features/pedidos/tipos'
 import { aCsv, descargarCsv } from '@/lib/csv'
 import { supabase } from '@/lib/supabase'
@@ -33,7 +34,7 @@ export async function exportarPedidos(r: Rango) {
       { titulo: 'Teléfono', valor: (p) => p.cliente_telefono },
       { titulo: 'Catibías', valor: (p) => resumenLineas(p.lineas) },
       { titulo: 'Unidades', valor: (p) => p.unidades },
-      { titulo: 'Tarifa', valor: (p) => (p.tarifa === 'docena' ? 'Docena' : 'Suelta') },
+      { titulo: 'Tarifa', valor: (p) => resumenTarifas(p.precios) },
       { titulo: 'Subtotal', valor: (p) => p.subtotal },
       { titulo: 'Envío', valor: (p) => p.costo_envio },
       { titulo: 'Total', valor: (p) => p.total },

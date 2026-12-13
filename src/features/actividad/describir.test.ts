@@ -194,19 +194,26 @@ describe('describir', () => {
       )?.titulo,
     ).toBe('Desactivó el sabor Queso')
 
-    const precios = { precio_suelta: 50, precio_docena: 550, minimo_docena: 6, redondeo: 1 }
+    const precios = {
+      grupo: 'frita',
+      precio_suelta: 65,
+      precio_docena: 750,
+      minimo_docena: 6,
+      redondeo: 1,
+    }
     expect(
       describir(
         entrada({
           entidad: 'precios',
           accion: 'editar',
           antes: precios,
-          despues: { ...precios, precio_docena: 600 },
+          despues: { ...precios, precio_docena: 800 },
         }),
       ),
     ).toMatchObject({
       titulo: 'Cambió la lista de precios',
-      cambios: [{ campo: 'Precio docena', antes: 'RD$550.00', despues: 'RD$600.00' }],
+      detalle: 'Catibías fritas',
+      cambios: [{ campo: 'Precio docena', antes: 'RD$750.00', despues: 'RD$800.00' }],
     })
   })
 })

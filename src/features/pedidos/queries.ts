@@ -91,7 +91,7 @@ export function usePedido(id: string) {
 
 export interface DatosPedido {
   clienteId: string
-  lineas: Array<{ producto_id: string; cantidad: number }>
+  lineas: Array<{ producto_id: string; cantidad: number; frita: boolean }>
   fechaEntrega: string
   horaEntrega: string | null
   tipoEntrega: TipoEntrega

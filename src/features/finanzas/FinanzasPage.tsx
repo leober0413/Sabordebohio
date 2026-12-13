@@ -82,7 +82,7 @@ function Detalle({ r }: { r: Resumen }) {
 
         <Card>
           <CardHeader>
-            <CardTitle>Catibías vendidas</CardTitle>
+            <CardTitle>Unidades vendidas</CardTitle>
           </CardHeader>
           <CardContent>
             {r.unidades_por_sabor.length === 0 ? (
@@ -91,10 +91,10 @@ function Detalle({ r }: { r: Resumen }) {
               </p>
             ) : (
               <Filas
-                etiqueta="Catibías vendidas por sabor"
+                etiqueta="Unidades vendidas por producto"
                 filas={[
                   ...r.unidades_por_sabor.map((u) => ({
-                    nombre: u.nombre,
+                    nombre: u.frita ? `${u.nombre} frita` : u.nombre,
                     valor: String(u.cantidad),
                   })),
                   {

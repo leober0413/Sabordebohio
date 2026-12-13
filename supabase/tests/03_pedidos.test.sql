@@ -82,7 +82,7 @@ select throws_ok(
 );
 
 -- BR-001: cambiar la lista de precios no altera el pedido existente.
-update public.config_precios set precio_docena = 600;
+update public.config_precios set precio_docena = 600 where grupo = 'cruda';
 select is(
   (select total from public.pedidos where id = (select id from t where clave = 'p1')),
   375.00::numeric, 'BR-001: el pedido viejo mantiene su precio'

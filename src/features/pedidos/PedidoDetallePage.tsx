@@ -1,5 +1,5 @@
 import { Bike, CalendarDays, Pencil, Phone, Store, StickyNote } from 'lucide-react'
-import { useState } from 'react'
+import { Fragment, useState } from 'react'
 import { Link, useParams } from 'react-router'
 
 import { CargandoLista, ErrorCarga } from '@/components/Cargando'
@@ -10,7 +10,13 @@ import { Card, CardContent } from '@/components/ui/card'
 import { PagosPedido } from '@/features/pagos/PagosPedido'
 import { EstadoBadge } from '@/features/pedidos/EstadoBadge'
 import { useCambiarEstado, usePedido } from '@/features/pedidos/queries'
-import type { EstadoPedido, MetodoPago, Pedido } from '@/features/pedidos/tipos'
+import {
+  NOMBRE_GRUPO,
+  nombreLinea,
+  type EstadoPedido,
+  type MetodoPago,
+  type Pedido,
+} from '@/features/pedidos/tipos'
 import { formatDinero } from '@/lib/dinero'
 import { formatFechaRelativa, formatHora } from '@/lib/fechas'
 
@@ -74,19 +80,26 @@ function Detalle({ pedido }: { pedido: Pedido }) {
 
             <ul className="flex flex-col divide-y rounded-lg border">
               {pedido.lineas.map((l) => (
-                <li key={l.producto_id} className="flex justify-between px-3 py-2">
-                  <span>{l.nombre}</span>
+                <li key={`${l.producto_id}:${l.frita}`} className="flex justify-between px-3 py-2">
+                  <span>{nombreLinea(l)}</span>
                   <span className="font-semibold tabular">{l.cantidad}</span>
                 </li>
               ))}
             </ul>
 
             <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
-              <dt className="text-muted-foreground">
-                {pedido.tarifa === 'docena' ? 'Precio de docena' : 'Precio suelta'} ·{' '}
-                {pedido.unidades} uds.
-              </dt>
-              <dd className="text-right tabular">{formatDinero(pedido.subtotal)}</dd>
+              {pedido.precios.map((p) => (
+                <Fragment key={p.grupo}>
+                  <dt className="text-muted-foreground">
+                    {pedido.precios.length > 1 || p.grupo !== 'cruda'
+                      ? `${NOMBRE_GRUPO[p.grupo]} · `
+                      : ''}
+                    {p.tarifa === 'docena' ? 'Precio de docena' : 'Precio suelta'} · {p.unidades}{' '}
+                    uds.
+                  </dt>
+                  <dd className="text-right tabular">{formatDinero(p.subtotal)}</dd>
+                </Fragment>
+              ))}
               {pedido.costo_envio > 0 && (
                 <>
                   <dt className="text-muted-foreground">Envío</dt>

@@ -20,7 +20,11 @@ export function IndicadoresInicio({ datos }: { datos: Indicadores }) {
       <Indicador
         titulo="Catibías por entregar"
         valor={String(datos.unidades)}
-        nota={enDocenas(datos.unidades) ?? 'En esos pedidos'}
+        nota={
+          datos.hojuelas > 0
+            ? `Y ${datos.hojuelas} hojuelas`
+            : (enDocenas(datos.unidades) ?? 'En esos pedidos')
+        }
       />
       <Indicador
         titulo="Faltan por producir"

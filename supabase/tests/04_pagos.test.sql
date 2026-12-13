@@ -18,7 +18,7 @@ select set_config('request.jwt.claims', '{"sub":"11111111-1111-4111-8111-1111111
 set local role authenticated;
 
 -- Datos propios: suelta 50, docena 600 → 4 uds = 200, 6 uds = 300.
-update public.config_precios set precio_suelta = 50, precio_docena = 600, minimo_docena = 6, redondeo = 1;
+update public.config_precios set precio_suelta = 50, precio_docena = 600, minimo_docena = 6, redondeo = 1 where grupo = 'cruda';
 insert into public.productos (nombre) values ('P-Pollo');
 with c as (insert into public.clientes (nombre) values ('Cliente Pagos') returning id) insert into t select 'cli', id from c;
 with c as (insert into public.clientes (nombre) values ('Cliente Otro') returning id) insert into t select 'cli2', id from c;

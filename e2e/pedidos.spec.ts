@@ -70,3 +70,36 @@ test('pedidos de mañana en la lista por día (FR-033)', async ({ page }) => {
     page.getByRole('main').getByText('12 Pollo · 12 Res').filter({ visible: true }),
   ).toBeVisible()
 })
+
+// BR-013: fritas y hojuelas se cobran con su lista; las fritas salen del stock del sabor.
+test('pedido con fritas y hojuelas: total por grupos y el stock baja', async ({ page }) => {
+  await entrarComoDueno(page)
+  const polloAntes = await stockDe(page, 'Pollo')
+  const hojuelasAntes = await stockDe(page, 'Hojuelas')
+
+  await page.goto('/pedidos/nuevo')
+  const cliente = `Cliente fritas ${Date.now()}`
+  await page.getByRole('button', { name: 'Nuevo cliente' }).click()
+  await page.getByLabel('Nombre').fill(cliente)
+  await page.getByRole('button', { name: 'Crear cliente' }).click()
+  await expect(page.getByText(cliente, { exact: true })).toBeVisible()
+
+  await page.getByRole('button', { name: 'Agregar fritas' }).click()
+  const frita = page.getByRole('button', { name: 'Agregar una de Pollo frita' })
+  for (let i = 0; i < 6; i++) await frita.click()
+  await page.getByRole('button', { name: 'Agregar 6 de Hojuelas' }).click()
+  // 6 fritas 375 + 6 hojuelas 225.
+  await expect(page.getByText('RD$600.00')).toBeVisible()
+  await page.getByRole('button', { name: 'Guardar pedido' }).click()
+
+  await expect(page.getByRole('heading', { name: 'Inicio', exact: true })).toBeVisible()
+  const tarjeta = page.getByRole('article').filter({ hasText: cliente })
+  await expect(tarjeta).toContainText('6 Pollo frita · 6 Hojuelas')
+  await tarjeta.getByRole('button', { name: /^Listo/ }).click()
+  await expect(tarjeta.getByText('Listo', { exact: true })).toBeVisible()
+  await tarjeta.getByRole('button', { name: /^Entregar/ }).click()
+  await expect(tarjeta).toHaveCount(0)
+
+  expect(await stockDe(page, 'Pollo')).toBe(polloAntes - 6)
+  expect(await stockDe(page, 'Hojuelas')).toBe(hojuelasAntes - 6)
+})

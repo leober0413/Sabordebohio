@@ -26,8 +26,9 @@ No hay sistemas externos ni procesos automáticos en el MVP.
 | ID | Regla |
 |---|---|
 | BR-001 | Un pedido guarda los **precios vigentes al momento de crearse** (precio suelta y precio de docena aplicados). Cambiar la lista de precios no altera pedidos existentes. |
-| BR-002 | Total del pedido = subtotal de catibías según BR-012 + costo de envío (0 si el cliente recoge). |
-| BR-012 | **Precio por cantidad.** Todos los sabores cuestan igual y se cuentan juntos (se pueden mezclar). Sea *N* el total de catibías del pedido: si *N* < 6, subtotal = *N* × precio suelta; si *N* ≥ 6, subtotal = *N* × (precio docena ÷ 12), redondeado según la **regla de redondeo configurada** (por defecto, al peso más cercano; opciones: 1, 5 o 10 pesos). Ejemplo con docena = RD$550: 6 → 275, 8 → 367, 12 → 550, 18 → 825. El mínimo (6), el precio suelta y el precio de docena son configurables. |
+| BR-002 | Total del pedido = suma de los subtotales de cada grupo de precio según BR-012 y BR-013 + costo de envío (0 si el cliente recoge). |
+| BR-012 | **Precio por cantidad.** Dentro de un grupo de precio (BR-013), todos los sabores cuestan igual y se cuentan juntos (se pueden mezclar). Sea *N* el total de unidades del grupo en el pedido: si *N* < 6, subtotal = *N* × precio suelta; si *N* ≥ 6, subtotal = *N* × (precio docena ÷ 12), redondeado según la **regla de redondeo configurada** (por defecto, al peso más cercano; opciones: 1, 5 o 10 pesos). Ejemplo con docena = RD$550: 6 → 275, 8 → 367, 12 → 550, 18 → 825. El mínimo (6), el precio suelta y el precio de docena son configurables. |
+| BR-013 | **Grupos de precio.** Cada grupo tiene su propia lista y se cobra por separado dentro del pedido (no se juntan para llegar a la docena): **crudas** (catibías de siempre); **fritas** (catibías fritas de cualquier sabor, mismo precio para todos: RD$65 la unidad, RD$750 la docena desde 6); **hojuelas** (masa sin relleno: RD$450 la docena, solo de 6 en 6, siempre a precio de docena). Las fritas no tienen stock propio: se fríen de las catibías hechas y al entregar se descuentan del stock de su sabor. Las hojuelas tienen tandas y stock propios. Ejemplo: 6 crudas + 6 fritas + 6 hojuelas = 275 + 375 + 225 = RD$875. |
 | BR-003 | Estado de pago derivado: **Pagado** si abonado ≥ total; **Parcial** si 0 < abonado < total; **Pendiente** si abonado = 0. |
 | BR-004 | **Fiado** = pedido entregado con saldo pendiente > 0. El saldo de un cliente es la suma de saldos de sus pedidos no cancelados. |
 | BR-005 | El stock de catibías **aumenta** al registrar una tanda y **disminuye** al marcar un pedido como *entregado*. No se descuenta al crear el pedido. |
@@ -48,6 +49,8 @@ No hay sistemas externos ni procesos automáticos en el MVP.
 | FR-002 | El dueño puede editar la **lista de precios**: precio suelta, precio de docena cantidad mínima para precio de docena (por defecto 6) y regla de redondeo (1, 5 o 10 pesos; por defecto 1). | MVP-1, BR-001, BR-012 | Dado un pedido existente con docena a RD$550, cuando la docena cambia a RD$600, el pedido viejo sigue en RD$550 y uno nuevo usa RD$600. | Must |
 | FR-004 | Al armar un pedido, la app muestra qué precio se aplicó ("precio suelta" o "precio de docena") y cuánto se ahorra el cliente frente al precio suelta. | BR-012, NFR-U-001 | Con 8 catibías se ve "Precio de docena · 8 × RD$45.83". | Should |
 | FR-003 | El dueño puede desactivar un producto. | BR-011 | Un producto desactivado no aparece al crear pedidos pero sigue visible en pedidos y reportes pasados. | Should |
+| FR-005 | Al armar un pedido, el dueño puede agregar catibías **fritas** de cualquier sabor, aparte de las crudas, y **hojuelas** de 6 en 6. | Pedido del dueño (2026-12-13), BR-013 | 6 de pollo fritas + 6 hojuelas da RD$600; con 8 hojuelas la app avisa que van de 6 en 6 y no deja guardar. | Must |
+| FR-006 | El dueño puede editar la lista de precios de cada grupo (crudas, fritas, hojuelas) desde Ajustes. | BR-001, BR-013 | Cambiar la docena de fritas a RD$800 no cambia el precio de las crudas ni de pedidos ya creados. | Must |
 
 ### Clientes
 

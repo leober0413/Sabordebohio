@@ -1,6 +1,20 @@
 import { describe, expect, it } from 'vitest'
 
-import { aPreparar, ordenarPorHora, resumenLineas, type Pedido } from '@/features/pedidos/tipos'
+import {
+  aPreparar,
+  ordenarPorHora,
+  resumenLineas,
+  type LineaPedido,
+  type Pedido,
+} from '@/features/pedidos/tipos'
+
+const linea = (nombre: string, cantidad: number, frita = false): LineaPedido => ({
+  producto_id: nombre,
+  nombre,
+  cantidad,
+  frita,
+  tipo: nombre === 'Hojuelas' ? 'hojuela' : 'catibia',
+})
 
 function pedido(parcial: Partial<Pedido>): Pedido {
   return {
@@ -18,10 +32,12 @@ describe('pedidos', () => {
   it('resume las líneas', () => {
     expect(
       resumenLineas([
-        { producto_id: 'a', nombre: 'Pollo', cantidad: 4 },
-        { producto_id: 'b', nombre: 'Queso', cantidad: 2 },
+        linea('Pollo', 4),
+        linea('Queso', 2),
+        linea('Pollo', 6, true),
+        linea('Hojuelas', 12),
       ]),
-    ).toBe('4 Pollo · 2 Queso')
+    ).toBe('4 Pollo · 2 Queso · 6 Pollo frita · 12 Hojuelas')
   })
 
   it('ordena por fecha y hora, sin hora al final (FR-030)', () => {
@@ -38,16 +54,16 @@ describe('pedidos', () => {
   })
 
   it('suma lo que hay que preparar de los pendientes (FR-032)', () => {
-    const pollo = (cantidad: number) => ({ producto_id: 'p', nombre: 'Pollo', cantidad })
     expect(
       aPreparar([
-        pedido({ lineas: [pollo(3)] }),
-        pedido({ lineas: [pollo(4), { producto_id: 'q', nombre: 'Queso', cantidad: 2 }] }),
-        pedido({ estado: 'listo', lineas: [pollo(10)] }),
+        pedido({ lineas: [linea('Pollo', 3)] }),
+        pedido({ lineas: [linea('Pollo', 4), linea('Queso', 2), linea('Pollo', 6, true)] }),
+        pedido({ estado: 'listo', lineas: [linea('Pollo', 10)] }),
       ]),
     ).toEqual([
       { nombre: 'Pollo', cantidad: 7 },
       { nombre: 'Queso', cantidad: 2 },
+      { nombre: 'Pollo frita', cantidad: 6 },
     ])
   })
 })

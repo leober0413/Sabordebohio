@@ -198,7 +198,7 @@ select pg_temp.siguiente_peticion();
 update public.productos set orden = orden + 1 where nombre like 'T-%';
 select is(pg_temp.entradas('producto'), 0::bigint, 'reordenar sabores no se anota');
 
-update public.config_precios set precio_docena = 600;
+update public.config_precios set precio_docena = 600 where grupo = 'cruda';
 select is(
   ((pg_temp.ultima('precios')).antes ->> 'precio_docena') || ' → ' || ((pg_temp.ultima('precios')).despues ->> 'precio_docena'),
   '550.00 → 600.00', 'cambiar la lista de precios: antes → después'

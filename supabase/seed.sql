@@ -40,7 +40,8 @@ insert into public.perfiles (id, nombre) values
   ('44444444-4444-4444-8444-444444444444', 'Ana');
 
 -- Lista de precios de ejemplo (docs/testing.md): docena 550, mínimo 6, suelta 50.
-update public.config_precios set precio_suelta = 50, precio_docena = 550, minimo_docena = 6, redondeo = 1;
+update public.config_precios set precio_suelta = 50, precio_docena = 550, minimo_docena = 6, redondeo = 1
+  where grupo = 'cruda';
 
 insert into public.productos (nombre, orden, stock_minimo) values
   ('Pollo', 1, 10),

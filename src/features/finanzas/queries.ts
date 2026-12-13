@@ -15,7 +15,13 @@ export interface Resumen {
   gastos: number
   ganancia_aprox: number
   gastos_por_categoria: Array<{ categoria: string; monto: number }>
-  unidades_por_sabor: Array<{ nombre: string; cantidad: number }>
+  unidades_por_sabor: Array<{
+    nombre: string
+    cantidad: number
+    /** Catibías fritas del sabor, aparte de las crudas (BR-013). */
+    frita: boolean
+    tipo: 'catibia' | 'hojuela'
+  }>
 }
 
 /** FR-070 a FR-072, BR-010 (cálculo en el servidor: resumen_financiero). */

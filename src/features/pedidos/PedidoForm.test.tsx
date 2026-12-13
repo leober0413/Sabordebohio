@@ -2,7 +2,7 @@ import { screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 
-import type { ConfigPreciosRow, Producto } from '@/features/ajustes/queries'
+import type { ListasPrecios, Producto } from '@/features/ajustes/queries'
 import { PedidoForm } from '@/features/pedidos/PedidoForm'
 import { renderConProveedores } from '@/test/utils'
 
@@ -12,25 +12,30 @@ vi.mock('@/features/clientes/queries', () => ({
   useCrearCliente: () => ({ mutate: vi.fn(), isPending: false }),
 }))
 
-const config: ConfigPreciosRow = {
-  id: 1,
-  precio_suelta: 50,
-  precio_docena: 550,
-  minimo_docena: 6,
-  redondeo: 1,
-  actualizado_en: '',
-  actualizado_por: null,
+const lista = { minimo_docena: 6, redondeo: 1, actualizado_en: '', actualizado_por: null }
+const listas: ListasPrecios = {
+  cruda: { ...lista, id: 1, grupo: 'cruda', precio_suelta: 50, precio_docena: 550, multiplo: 1 },
+  frita: { ...lista, id: 2, grupo: 'frita', precio_suelta: 65, precio_docena: 750, multiplo: 1 },
+  hojuela: {
+    ...lista,
+    id: 3,
+    grupo: 'hojuela',
+    precio_suelta: null,
+    precio_docena: 450,
+    multiplo: 6,
+  },
 }
 const productos = [
-  { id: 'pollo', nombre: 'Pollo', activo: true, orden: 1 },
-  { id: 'queso', nombre: 'Queso', activo: true, orden: 2 },
+  { id: 'pollo', nombre: 'Pollo', activo: true, orden: 1, tipo: 'catibia' },
+  { id: 'queso', nombre: 'Queso', activo: true, orden: 2, tipo: 'catibia' },
+  { id: 'hojuelas', nombre: 'Hojuelas', activo: true, orden: 3, tipo: 'hojuela' },
 ] as Producto[]
 
 function renderForm(onGuardar = vi.fn(), conPago = false) {
   renderConProveedores(
     <PedidoForm
       productos={productos}
-      config={config}
+      listas={listas}
       valoresIniciales={{ clienteId: 'c1' }}
       textoGuardar="Guardar pedido"
       guardando={false}
@@ -82,7 +87,7 @@ describe('PedidoForm', () => {
     await user.click(screen.getByRole('button', { name: 'Guardar pedido' }))
     await waitFor(() =>
       expect(onGuardar).toHaveBeenCalledWith(
-        expect.objectContaining({ lineas: [{ producto_id: 'pollo', cantidad: 25 }] }),
+        expect.objectContaining({ lineas: [{ producto_id: 'pollo', cantidad: 25, frita: false }] }),
       ),
     )
   })
@@ -101,7 +106,7 @@ describe('PedidoForm', () => {
       expect(onGuardar).toHaveBeenCalledWith(
         expect.objectContaining({
           clienteId: 'c1',
-          lineas: [{ producto_id: 'pollo', cantidad: 8 }],
+          lineas: [{ producto_id: 'pollo', cantidad: 8, frita: false }],
           tipoEntrega: 'delivery',
           costoEnvio: 100,
           horaEntrega: null,
@@ -145,5 +150,46 @@ describe('PedidoForm', () => {
         expect.objectContaining({ pago: { metodo: 'efectivo', monto: 20 } }),
       ),
     )
+  })
+
+  it('fritas y hojuelas se cobran aparte y se envían como líneas (BR-013)', async () => {
+    const user = userEvent.setup()
+    const onGuardar = renderForm()
+    expect(screen.queryByRole('button', { name: 'Agregar una de Pollo frita' })).toBeNull()
+
+    await user.click(screen.getByRole('button', { name: 'Agregar una docena de Pollo' }))
+    await user.click(screen.getByRole('button', { name: 'Agregar fritas' }))
+    for (let i = 0; i < 6; i++)
+      await user.click(screen.getByRole('button', { name: 'Agregar una de Pollo frita' }))
+    await user.click(screen.getByRole('button', { name: 'Agregar 6 de Hojuelas' }))
+
+    // 12 crudas 550 + 6 fritas 375 + 6 hojuelas 225.
+    expect(screen.getByText('RD$1,150.00')).toBeInTheDocument()
+    expect(
+      screen.getByText(/12 crudas RD\$550.00 · 6 fritas RD\$375.00 · 6 hojuelas/),
+    ).toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: 'Guardar pedido' }))
+    await waitFor(() =>
+      expect(onGuardar).toHaveBeenCalledWith(
+        expect.objectContaining({
+          lineas: [
+            { producto_id: 'pollo', cantidad: 12, frita: false },
+            { producto_id: 'hojuelas', cantidad: 6, frita: false },
+            { producto_id: 'pollo', cantidad: 6, frita: true },
+          ],
+        }),
+      ),
+    )
+  })
+
+  it('las hojuelas que no van de 6 en 6 no se pueden guardar', async () => {
+    const user = userEvent.setup()
+    renderForm()
+    const cantidad = screen.getByRole('textbox', { name: 'Cantidad de Hojuelas' })
+    await user.clear(cantidad)
+    await user.type(cantidad, '8')
+    expect(screen.getByText('Las hojuelas se venden de 6 en 6: 8 no se puede.')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Guardar pedido' })).toBeDisabled()
   })
 })

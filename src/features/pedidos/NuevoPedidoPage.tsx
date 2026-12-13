@@ -24,7 +24,7 @@ export function NuevoPedidoPage() {
       ) : (
         <PedidoForm
           productos={productos.data.filter((p) => p.activo)}
-          config={config.data}
+          listas={config.data}
           textoGuardar="Guardar pedido"
           guardando={crear.isPending}
           conPago
