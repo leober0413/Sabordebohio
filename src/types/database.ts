@@ -25,13 +25,13 @@ export type Database = {
           Tables: {
             "abonos": {
                   Row: {
-                    "anulado_en": string | null,"cliente_id": string,"creado_en": string,"creado_por": string,"fecha": string,"id": string,"metodo": Database["public"]['Enums']["metodo_pago"],"monto": number
+                    "anulado_en": string | null,"cliente_id": string,"creado_en": string,"creado_por": string,"cuenta_id": string,"fecha": string,"id": string,"metodo": Database["public"]['Enums']["metodo_pago"],"monto": number
                   }
                   Insert: {
-                    "anulado_en"?: string | null,"cliente_id": string,"creado_en"?: string,"creado_por"?: string,"fecha": string,"id"?: string,"metodo": Database["public"]['Enums']["metodo_pago"],"monto": number
+                    "anulado_en"?: string | null,"cliente_id": string,"creado_en"?: string,"creado_por"?: string,"cuenta_id": string,"fecha": string,"id"?: string,"metodo": Database["public"]['Enums']["metodo_pago"],"monto": number
                   }
                   Update: {
-                    "anulado_en"?: string | null,"cliente_id"?: string,"creado_en"?: string,"creado_por"?: string,"fecha"?: string,"id"?: string,"metodo"?: Database["public"]['Enums']["metodo_pago"],"monto"?: number
+                    "anulado_en"?: string | null,"cliente_id"?: string,"creado_en"?: string,"creado_por"?: string,"cuenta_id"?: string,"fecha"?: string,"id"?: string,"metodo"?: Database["public"]['Enums']["metodo_pago"],"monto"?: number
                   }
                   Relationships: [
                     {
@@ -51,6 +51,18 @@ isOneToOne: false
       columns: ["creado_por"]
 isOneToOne: false
       referencedRelation: "perfiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "abonos_cuenta_id_fkey"
+      columns: ["cuenta_id"]
+isOneToOne: false
+      referencedRelation: "cuentas"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "abonos_cuenta_id_fkey"
+      columns: ["cuenta_id"]
+isOneToOne: false
+      referencedRelation: "v_saldos_cuentas"
       referencedColumns: ["id"]
     }
                   ]
@@ -149,15 +161,28 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
-                },"gastos": {
+                },"cuentas": {
                   Row: {
-                    "anulado_en": string | null,"cantidad": number | null,"categoria_id": string,"compra_id": string | null,"creado_en": string,"creado_por": string,"descripcion": string | null,"fecha": string,"id": string,"monto": number
+                    "activo": boolean,"creado_en": string,"id": string,"inicio": string | null,"nombre": string,"orden": number,"saldo_inicial": number,"tipo": Database["public"]['Enums']["tipo_cuenta"]
                   }
                   Insert: {
-                    "anulado_en"?: string | null,"cantidad"?: number | null,"categoria_id": string,"compra_id"?: string | null,"creado_en"?: string,"creado_por"?: string,"descripcion"?: string | null,"fecha": string,"id"?: string,"monto": number
+                    "activo"?: boolean,"creado_en"?: string,"id"?: string,"inicio"?: string | null,"nombre": string,"orden"?: number,"saldo_inicial"?: number,"tipo": Database["public"]['Enums']["tipo_cuenta"]
                   }
                   Update: {
-                    "anulado_en"?: string | null,"cantidad"?: number | null,"categoria_id"?: string,"compra_id"?: string | null,"creado_en"?: string,"creado_por"?: string,"descripcion"?: string | null,"fecha"?: string,"id"?: string,"monto"?: number
+                    "activo"?: boolean,"creado_en"?: string,"id"?: string,"inicio"?: string | null,"nombre"?: string,"orden"?: number,"saldo_inicial"?: number,"tipo"?: Database["public"]['Enums']["tipo_cuenta"]
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"gastos": {
+                  Row: {
+                    "anulado_en": string | null,"cantidad": number | null,"categoria_id": string,"compra_id": string | null,"creado_en": string,"creado_por": string,"cuenta_id": string,"descripcion": string | null,"fecha": string,"id": string,"monto": number
+                  }
+                  Insert: {
+                    "anulado_en"?: string | null,"cantidad"?: number | null,"categoria_id": string,"compra_id"?: string | null,"creado_en"?: string,"creado_por"?: string,"cuenta_id": string,"descripcion"?: string | null,"fecha": string,"id"?: string,"monto": number
+                  }
+                  Update: {
+                    "anulado_en"?: string | null,"cantidad"?: number | null,"categoria_id"?: string,"compra_id"?: string | null,"creado_en"?: string,"creado_por"?: string,"cuenta_id"?: string,"descripcion"?: string | null,"fecha"?: string,"id"?: string,"monto"?: number
                   }
                   Relationships: [
                     {
@@ -178,6 +203,18 @@ isOneToOne: true
 isOneToOne: false
       referencedRelation: "perfiles"
       referencedColumns: ["id"]
+    },{
+      foreignKeyName: "gastos_cuenta_id_fkey"
+      columns: ["cuenta_id"]
+isOneToOne: false
+      referencedRelation: "cuentas"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "gastos_cuenta_id_fkey"
+      columns: ["cuenta_id"]
+isOneToOne: false
+      referencedRelation: "v_saldos_cuentas"
+      referencedColumns: ["id"]
     }
                   ]
                 },"ingredientes": {
@@ -192,6 +229,43 @@ isOneToOne: false
                   }
                   Relationships: [
                     
+                  ]
+                },"movimientos_cuenta": {
+                  Row: {
+                    "anulado_en": string | null,"creado_en": string,"creado_por": string,"cuenta_id": string,"descripcion": string | null,"dueno_id": string | null,"fecha": string,"id": string,"monto": number,"tipo": Database["public"]['Enums']["tipo_mov_cuenta"],"transferencia_id": string | null
+                  }
+                  Insert: {
+                    "anulado_en"?: string | null,"creado_en"?: string,"creado_por"?: string,"cuenta_id": string,"descripcion"?: string | null,"dueno_id"?: string | null,"fecha": string,"id"?: string,"monto": number,"tipo": Database["public"]['Enums']["tipo_mov_cuenta"],"transferencia_id"?: string | null
+                  }
+                  Update: {
+                    "anulado_en"?: string | null,"creado_en"?: string,"creado_por"?: string,"cuenta_id"?: string,"descripcion"?: string | null,"dueno_id"?: string | null,"fecha"?: string,"id"?: string,"monto"?: number,"tipo"?: Database["public"]['Enums']["tipo_mov_cuenta"],"transferencia_id"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "movimientos_cuenta_creado_por_fkey"
+      columns: ["creado_por"]
+isOneToOne: false
+      referencedRelation: "perfiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "movimientos_cuenta_cuenta_id_fkey"
+      columns: ["cuenta_id"]
+isOneToOne: false
+      referencedRelation: "cuentas"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "movimientos_cuenta_cuenta_id_fkey"
+      columns: ["cuenta_id"]
+isOneToOne: false
+      referencedRelation: "v_saldos_cuentas"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "movimientos_cuenta_dueno_id_fkey"
+      columns: ["dueno_id"]
+isOneToOne: false
+      referencedRelation: "perfiles"
+      referencedColumns: ["id"]
+    }
                   ]
                 },"movimientos_ingrediente": {
                   Row: {
@@ -281,13 +355,13 @@ isOneToOne: false
                   ]
                 },"pagos": {
                   Row: {
-                    "abono_id": string | null,"anulado_en": string | null,"creado_en": string,"creado_por": string,"fecha": string,"id": string,"metodo": Database["public"]['Enums']["metodo_pago"],"monto": number,"pedido_id": string
+                    "abono_id": string | null,"anulado_en": string | null,"creado_en": string,"creado_por": string,"cuenta_id": string,"fecha": string,"id": string,"metodo": Database["public"]['Enums']["metodo_pago"],"monto": number,"pedido_id": string
                   }
                   Insert: {
-                    "abono_id"?: string | null,"anulado_en"?: string | null,"creado_en"?: string,"creado_por"?: string,"fecha": string,"id"?: string,"metodo": Database["public"]['Enums']["metodo_pago"],"monto": number,"pedido_id": string
+                    "abono_id"?: string | null,"anulado_en"?: string | null,"creado_en"?: string,"creado_por"?: string,"cuenta_id": string,"fecha": string,"id"?: string,"metodo": Database["public"]['Enums']["metodo_pago"],"monto": number,"pedido_id": string
                   }
                   Update: {
-                    "abono_id"?: string | null,"anulado_en"?: string | null,"creado_en"?: string,"creado_por"?: string,"fecha"?: string,"id"?: string,"metodo"?: Database["public"]['Enums']["metodo_pago"],"monto"?: number,"pedido_id"?: string
+                    "abono_id"?: string | null,"anulado_en"?: string | null,"creado_en"?: string,"creado_por"?: string,"cuenta_id"?: string,"fecha"?: string,"id"?: string,"metodo"?: Database["public"]['Enums']["metodo_pago"],"monto"?: number,"pedido_id"?: string
                   }
                   Relationships: [
                     {
@@ -301,6 +375,18 @@ isOneToOne: false
       columns: ["creado_por"]
 isOneToOne: false
       referencedRelation: "perfiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "pagos_cuenta_id_fkey"
+      columns: ["cuenta_id"]
+isOneToOne: false
+      referencedRelation: "cuentas"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "pagos_cuenta_id_fkey"
+      columns: ["cuenta_id"]
+isOneToOne: false
+      referencedRelation: "v_saldos_cuentas"
       referencedColumns: ["id"]
     },{
       foreignKeyName: "pagos_pedido_id_fkey"
@@ -439,6 +525,13 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"v_movimientos_cuentas": {
+                  Row: {
+                    "anulado_en": string | null,"cliente_id": string | null,"creado_en": string | null,"creado_por": string | null,"cuenta_id": string | null,"detalle": string | null,"dueno_id": string | null,"fecha": string | null,"id": string | null,"monto": number | null,"origen": string | null,"pedido_id": string | null,"transferencia_id": string | null
+                  }
+                  Relationships: [
+                    
+                  ]
                 },"v_pedidos": {
                   Row: {
                     "actualizado_en": string | null,"atrasado": boolean | null,"cliente_id": string | null,"cliente_nombre": string | null,"cliente_telefono": string | null,"costo_envio": number | null,"creado_en": string | null,"creado_por": string | null,"entregado_en": string | null,"estado": Database["public"]['Enums']["estado_pedido"] | null,"estado_pago": Database["public"]['Enums']["estado_pago"] | null,"fecha_entrega": string | null,"hora_entrega": string | null,"id": string | null,"lineas": Json | null,"notas": string | null,"pagado": number | null,"precio_docena_aplicado": number | null,"precio_suelta_aplicado": number | null,"precios": Json | null,"redondeo_aplicado": number | null,"saldo": number | null,"subtotal": number | null,"tarifa": Database["public"]['Enums']["tarifa_aplicada"] | null,"tipo_entrega": Database["public"]['Enums']["tipo_entrega"] | null,"total": number | null,"unidades": number | null,"version": number | null
@@ -467,6 +560,13 @@ isOneToOne: false
                 },"v_saldos_clientes": {
                   Row: {
                     "activo": boolean | null,"fiado_desde": string | null,"id": string | null,"nombre": string | null,"pedidos_fiados": number | null,"saldo_fiado": number | null,"saldo_total": number | null,"telefono": string | null
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"v_saldos_cuentas": {
+                  Row: {
+                    "activo": boolean | null,"entradas": number | null,"id": string | null,"inicio": string | null,"nombre": string | null,"orden": number | null,"saldo": number | null,"saldo_inicial": number | null,"salidas": number | null,"tipo": Database["public"]['Enums']["tipo_cuenta"] | null
                   }
                   Relationships: [
                     
@@ -542,6 +642,7 @@ isOneToOne: false
 "cliente_id": string,
 "creado_en": string,
 "creado_por": string,
+"cuenta_id": string,
 "fecha": string,
 "id": string,
 "metodo": Database["public"]['Enums']["metodo_pago"],
@@ -553,12 +654,33 @@ isOneToOne: false
         isOneToOne: true
         isSetofReturn: false
       } },
+"anular_movimiento_cuenta":
+{ Args: { "p_id": string }; Returns: {
+              "anulado_en": string | null,
+"creado_en": string,
+"creado_por": string,
+"cuenta_id": string,
+"descripcion": string | null,
+"dueno_id": string | null,
+"fecha": string,
+"id": string,
+"monto": number,
+"tipo": Database["public"]['Enums']["tipo_mov_cuenta"],
+"transferencia_id": string | null
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "movimientos_cuenta"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
 "anular_pago":
 { Args: { "p_pago_id": string }; Returns: {
               "abono_id": string | null,
 "anulado_en": string | null,
 "creado_en": string,
 "creado_por": string,
+"cuenta_id": string,
 "fecha": string,
 "id": string,
 "metodo": Database["public"]['Enums']["metodo_pago"],
@@ -636,6 +758,9 @@ isOneToOne: false
         isOneToOne: true
         isSetofReturn: false
       } },
+"cuadrar_cuenta":
+{ Args: { "p_cuenta_id": string,"p_descripcion"?: string,"p_saldo_real": number }; Returns: number
+                           },
 "es_dueno":
 { Args: Record<PropertyKey, never>; Returns: boolean
                            },
@@ -646,11 +771,12 @@ isOneToOne: false
 { Args: Record<PropertyKey, never>; Returns: string
                            },
 "registrar_abono":
-{ Args: { "p_cliente_id": string,"p_fecha"?: string,"p_metodo": Database["public"]['Enums']["metodo_pago"],"p_monto": number,"p_pedido_id"?: string }; Returns: {
+{ Args: { "p_cliente_id": string,"p_cuenta_id"?: string,"p_fecha"?: string,"p_metodo": Database["public"]['Enums']["metodo_pago"],"p_monto": number,"p_pedido_id"?: string }; Returns: {
               "anulado_en": string | null,
 "cliente_id": string,
 "creado_en": string,
 "creado_por": string,
+"cuenta_id": string,
 "fecha": string,
 "id": string,
 "metodo": Database["public"]['Enums']["metodo_pago"],
@@ -663,7 +789,7 @@ isOneToOne: false
         isSetofReturn: false
       } },
 "registrar_compra":
-{ Args: { "p_cantidad": number,"p_costo_total": number,"p_fecha"?: string,"p_ingrediente_id": string }; Returns: {
+{ Args: { "p_cantidad": number,"p_costo_total": number,"p_cuenta_id"?: string,"p_fecha"?: string,"p_ingrediente_id": string }; Returns: {
               "anulado_en": string | null,
 "cantidad": number,
 "costo_total": number,
@@ -682,12 +808,33 @@ isOneToOne: false
 "registrar_conteo":
 { Args: { "p_cantidad_contada": number,"p_ingrediente_id": string }; Returns: number
                            },
+"registrar_movimiento_cuenta":
+{ Args: { "p_cuenta_id": string,"p_descripcion"?: string,"p_dueno_id"?: string,"p_fecha"?: string,"p_monto": number,"p_tipo": Database["public"]['Enums']["tipo_mov_cuenta"] }; Returns: {
+              "anulado_en": string | null,
+"creado_en": string,
+"creado_por": string,
+"cuenta_id": string,
+"descripcion": string | null,
+"dueno_id": string | null,
+"fecha": string,
+"id": string,
+"monto": number,
+"tipo": Database["public"]['Enums']["tipo_mov_cuenta"],
+"transferencia_id": string | null
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "movimientos_cuenta"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
 "registrar_pago":
-{ Args: { "p_fecha"?: string,"p_metodo": Database["public"]['Enums']["metodo_pago"],"p_monto": number,"p_pedido_id": string }; Returns: {
+{ Args: { "p_cuenta_id"?: string,"p_fecha"?: string,"p_metodo": Database["public"]['Enums']["metodo_pago"],"p_monto": number,"p_pedido_id": string }; Returns: {
               "abono_id": string | null,
 "anulado_en": string | null,
 "creado_en": string,
 "creado_por": string,
+"cuenta_id": string,
 "fecha": string,
 "id": string,
 "metodo": Database["public"]['Enums']["metodo_pago"],
@@ -716,10 +863,13 @@ isOneToOne: false
       } },
 "resumen_financiero":
 { Args: { "p_desde": string,"p_hasta": string }; Returns: Json
+                           },
+"transferir_entre_cuentas":
+{ Args: { "p_descripcion"?: string,"p_destino": string,"p_fecha"?: string,"p_monto": number,"p_origen": string }; Returns: string
                            }
           }
           Enums: {
-            "estado_pago": "pendiente"|"parcial"|"pagado","estado_pedido": "pendiente"|"listo"|"entregado"|"cancelado","grupo_precio": "cruda"|"frita"|"hojuela","metodo_pago": "efectivo"|"transferencia","tarifa_aplicada": "suelta"|"docena","tipo_entrega": "recoge"|"delivery","tipo_mov_ingrediente": "compra"|"ajuste"|"conteo","tipo_mov_producto": "tanda"|"entrega"|"reverso_entrega"|"hecho_al_momento"|"ajuste","tipo_producto": "catibia"|"hojuela"
+            "estado_pago": "pendiente"|"parcial"|"pagado","estado_pedido": "pendiente"|"listo"|"entregado"|"cancelado","grupo_precio": "cruda"|"frita"|"hojuela","metodo_pago": "efectivo"|"transferencia","tarifa_aplicada": "suelta"|"docena","tipo_cuenta": "efectivo"|"banco","tipo_entrega": "recoge"|"delivery","tipo_mov_cuenta": "entrada"|"salida"|"transferencia"|"ajuste"|"retiro"|"aporte","tipo_mov_ingrediente": "compra"|"ajuste"|"conteo","tipo_mov_producto": "tanda"|"entrega"|"reverso_entrega"|"hecho_al_momento"|"ajuste","tipo_producto": "catibia"|"hojuela"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -839,7 +989,7 @@ export const Constants = {
           }
         },"public": {
           Enums: {
-            "estado_pago": ["pendiente", "parcial", "pagado"],"estado_pedido": ["pendiente", "listo", "entregado", "cancelado"],"grupo_precio": ["cruda", "frita", "hojuela"],"metodo_pago": ["efectivo", "transferencia"],"tarifa_aplicada": ["suelta", "docena"],"tipo_entrega": ["recoge", "delivery"],"tipo_mov_ingrediente": ["compra", "ajuste", "conteo"],"tipo_mov_producto": ["tanda", "entrega", "reverso_entrega", "hecho_al_momento", "ajuste"],"tipo_producto": ["catibia", "hojuela"]
+            "estado_pago": ["pendiente", "parcial", "pagado"],"estado_pedido": ["pendiente", "listo", "entregado", "cancelado"],"grupo_precio": ["cruda", "frita", "hojuela"],"metodo_pago": ["efectivo", "transferencia"],"tarifa_aplicada": ["suelta", "docena"],"tipo_cuenta": ["efectivo", "banco"],"tipo_entrega": ["recoge", "delivery"],"tipo_mov_cuenta": ["entrada", "salida", "transferencia", "ajuste", "retiro", "aporte"],"tipo_mov_ingrediente": ["compra", "ajuste", "conteo"],"tipo_mov_producto": ["tanda", "entrega", "reverso_entrega", "hecho_al_momento", "ajuste"],"tipo_producto": ["catibia", "hojuela"]
           }
         }
 } as const

@@ -11,6 +11,8 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { aConfigPrecios, type ListasPrecios, type Producto } from '@/features/ajustes/queries'
 import { ClienteSelector } from '@/features/clientes/ClienteSelector'
+import { destinoCobro, useCuentas } from '@/features/cuentas/queries'
+import { SelectorCuenta } from '@/features/cuentas/SelectorCuenta'
 import type { DatosPedido } from '@/features/pedidos/queries'
 import { pedidoSchema, totalUnidades, type PedidoFormValues } from '@/features/pedidos/schemas'
 import { formatDinero } from '@/lib/dinero'
@@ -46,6 +48,7 @@ export function PedidoForm({
   onGuardar,
 }: Props) {
   const hoy = hoySD()
+  const cuentas = useCuentas().data
   const manana = sumarDias(hoy, 1)
   const {
     control,
@@ -65,7 +68,7 @@ export function PedidoForm({
       costoEnvio: '',
       notas: '',
       pagoModo: 'pendiente',
-      pagoMetodo: 'efectivo',
+      pagoCuenta: '',
       pagoMonto: '',
       ...valoresIniciales,
     },
@@ -112,7 +115,10 @@ export function PedidoForm({
       notas: v.notas.trim() || null,
       pago:
         conPago && v.pagoModo !== 'pendiente'
-          ? { metodo: v.pagoMetodo, monto: v.pagoModo === 'parcial' ? Number(v.pagoMonto) : null }
+          ? {
+              ...destinoCobro(v.pagoCuenta, cuentas),
+              monto: v.pagoModo === 'parcial' ? Number(v.pagoMonto) : null,
+            }
           : null,
     })
 
@@ -282,17 +288,9 @@ export function PedidoForm({
           {pagoModo !== 'pendiente' && (
             <Controller
               control={control}
-              name="pagoMetodo"
+              name="pagoCuenta"
               render={({ field }) => (
-                <Segmented
-                  label="Método de pago"
-                  value={field.value}
-                  onChange={field.onChange}
-                  options={[
-                    { value: 'efectivo', label: 'Efectivo' },
-                    { value: 'transferencia', label: 'Transferencia' },
-                  ]}
-                />
+                <SelectorCuenta label="Dónde entró" value={field.value} onChange={field.onChange} />
               )}
             />
           )}

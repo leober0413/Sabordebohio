@@ -29,7 +29,7 @@ export function usePagosPedido(pedidoId: string) {
     queryFn: async () => {
       const { data, error } = await supabase
         .from('pagos')
-        .select('*')
+        .select('*, cuentas(nombre)')
         .eq('pedido_id', pedidoId)
         .order('creado_en')
       if (error) throw error
@@ -43,11 +43,17 @@ export function useRegistrarPago() {
   const queryClient = useQueryClient()
   const anular = useAnularPago({ conAviso: false })
   return useMutation({
-    mutationFn: async (d: { pedidoId: string; monto: number; metodo: MetodoPago }) => {
+    mutationFn: async (d: {
+      pedidoId: string
+      monto: number
+      metodo: MetodoPago
+      cuenta_id?: string
+    }) => {
       const { data, error } = await supabase.rpc('registrar_pago', {
         p_pedido_id: d.pedidoId,
         p_monto: d.monto,
         p_metodo: d.metodo,
+        p_cuenta_id: d.cuenta_id,
       })
       if (error) throw error
       return data
@@ -113,7 +119,7 @@ export function useAbonosCliente(clienteId: string) {
     queryFn: async () => {
       const { data, error } = await supabase
         .from('abonos')
-        .select('*')
+        .select('*, cuentas(nombre)')
         .eq('cliente_id', clienteId)
         .order('creado_en', { ascending: false })
       if (error) throw error
@@ -131,6 +137,7 @@ export function useRegistrarAbono() {
       clienteId: string
       monto: number
       metodo: MetodoPago
+      cuenta_id?: string
       pedidoId: string | null
     }) => {
       const { data, error } = await supabase.rpc('registrar_abono', {
@@ -138,6 +145,7 @@ export function useRegistrarAbono() {
         p_monto: d.monto,
         p_metodo: d.metodo,
         p_pedido_id: d.pedidoId ?? undefined,
+        p_cuenta_id: d.cuenta_id,
       })
       if (error) throw error
       return data

@@ -38,6 +38,8 @@ No hay sistemas externos ni procesos automáticos en el MVP.
 | BR-009 | Una compra de ingrediente cuenta como **gasto** en la fecha de la compra. |
 | BR-010 | Ganancia aproximada del período = ventas de pedidos entregados en el período − gastos del período. Es aproximada porque no considera consumo real de ingredientes. |
 | BR-011 | Los registros con historial (productos, ingredientes, clientes) no se borran, se **desactivan**, para no romper pedidos y reportes pasados. |
+| BR-014 | **Saldo de una cuenta** = saldo inicial + lo que entró − lo que salió desde la fecha de inicio. Entra: cobros (pagos y abonos), entradas y aportes de dueños. Sale: gastos (incluidas las compras), salidas y retiros de dueños. Las transferencias entre cuentas y los ajustes de cuadre mueven dinero sin ser venta ni gasto. El saldo no se guarda: se suma, igual que el stock (BR-007). Lo anterior a la fecha de inicio ya está en el saldo inicial. |
+| BR-015 | Un **retiro de dueño** no es gasto y un **aporte de dueño** no es venta: cambian el saldo de la cuenta pero no la ganancia (BR-010). Las entradas y salidas manuales tampoco cuentan como venta ni gasto. |
 
 ## Requisitos funcionales
 
@@ -121,6 +123,17 @@ No hay sistemas externos ni procesos automáticos en el MVP.
 | FR-071 | El resumen muestra unidades vendidas por producto en el período. | MVP-8 | Muestra "Pollo: 120, Res: 80, Queso: 45" para la semana. | Should |
 | FR-072 | El resumen separa lo cobrado por método (efectivo / transferencia). | MVP-8 | Permite cuadrar el efectivo en mano. | Should |
 | FR-073 | El dueño puede exportar pedidos, pagos y gastos a CSV. | NFR-R-002 | Se descarga un archivo abrible en Excel/Sheets. | Could |
+
+### Cuentas y saldos (Finanzas completo, fase 1)
+
+| ID | Requisito | Traza | Criterio de aceptación | Prioridad |
+|---|---|---|---|---|
+| FR-090 | El dinero está en **cuentas** (de inicio: Efectivo, Banreservas y Popular; se pueden agregar, renombrar y desactivar). Cada cobro, abono, gasto y compra dice a qué cuenta entró o de cuál salió; por defecto, el efectivo. | Pedido del dueño (2026-12-16), DEC-010 | Al entregar un pedido se toca "Popular" y el cobro sube el saldo de Popular; un gasto sin elegir cuenta baja el Efectivo. | Must |
+| FR-091 | El dueño pone el **saldo inicial** de cada cuenta y la fecha desde la que cuenta; la app muestra el saldo de cada cuenta y el total disponible. | DEC-010, BR-014 | Con Banreservas en RD$5,000 desde hoy y un cobro de RD$275, Banreservas muestra RD$5,275. | Must |
+| FR-092 | El dueño registra **entradas** y **salidas** que no son ventas ni gastos (un préstamo, una devolución), con cuenta, monto, fecha y nota. | Pedido del dueño | Una entrada de RD$500 en Efectivo sube su saldo en RD$500 y no cambia lo vendido. | Must |
+| FR-093 | El dueño registra **retiros** y **aportes** de cada dueño, aparte de los gastos (BR-015). | Pedido del dueño (respuesta 4) | Un retiro de María de RD$300 baja el Efectivo y no baja la ganancia. | Must |
+| FR-094 | El dueño **mueve dinero entre cuentas** (depositar el efectivo, sacar del cajero). | DEC-010 | Mover RD$1,000 de Efectivo a Banreservas baja uno y sube el otro; anularlo deshace los dos. | Must |
+| FR-095 | El dueño **cuadra** una cuenta escribiendo cuánto hay de verdad; la app registra un ajuste por la diferencia. | DEC-010 | Con Efectivo en RD$1,150 y RD$1,100 contados, queda un ajuste de −RD$50 y el saldo en RD$1,100; si ya cuadra, no se agrega nada. | Should |
 
 ### Acceso
 

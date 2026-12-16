@@ -3,6 +3,7 @@ import { toast } from 'sonner'
 
 import { formatCantidad, formatDinero } from '@/lib/dinero'
 import { mensajeError } from '@/lib/errores'
+import { invalidarCuentas } from '@/features/cuentas/queries'
 import { supabase } from '@/lib/supabase'
 import type { Database } from '@/types/database'
 
@@ -231,12 +232,14 @@ export function useRegistrarCompra() {
       cantidad: number
       costoTotal: number
       fecha: string
+      cuentaId: string
     }) => {
       const { data, error } = await supabase.rpc('registrar_compra', {
         p_ingrediente_id: d.ingredienteId,
         p_cantidad: d.cantidad,
         p_costo_total: d.costoTotal,
         p_fecha: d.fecha,
+        p_cuenta_id: d.cuentaId || undefined,
       })
       if (error) throw error
       return data
@@ -246,7 +249,12 @@ export function useRegistrarCompra() {
         `Compra registrada · ${formatCantidad(c.cantidad)} por ${formatDinero(c.costo_total)}`,
       ),
     onError: (error) => toast.error(mensajeError(error)),
-    onSettled: () => invalidarStock(queryClient),
+    onSettled: () =>
+      Promise.all([
+        invalidarStock(queryClient),
+        queryClient.invalidateQueries({ queryKey: ['gastos'] }),
+        invalidarCuentas(queryClient),
+      ]),
   })
 }
 

@@ -417,3 +417,35 @@ Los dueños llevaban en un Excel una tabla dinámica por cliente y una hoja "Req
 
 - Las catibías de un pedido *listo* siguen en el stock hasta entregarlo (BR-005), por eso cuentan como requeridas y como hechas.
 - La pantalla consulta todos los pedidos por entregar cada 30 s; si algún día son cientos, pasar el cálculo a una vista o RPC.
+
+## DEC-010 — Cuentas: el saldo se suma desde un saldo inicial, y cada peso dice su cuenta
+
+- **Status:** ADOPTED (2026-12-16 — respuestas del dueño: Efectivo, Banreservas y Popular; empezar lo antes posible; retiros de dueños aparte)
+- **Date:** 2026-12-16
+- **Domain:** datos, finanzas
+- **Related decisions:** BR-007, BR-010, BR-014, BR-015, FR-090 a FR-095, DEC-003
+
+### Decision
+
+Se agrega `cuentas` (efectivo o banco) y `cuenta_id` obligatorio en `pagos`, `abonos` y `gastos`. El saldo de una cuenta no se guarda: es el saldo inicial que pone el dueño más lo que entró y menos lo que salió desde la fecha de inicio (`v_saldos_cuentas`). Lo que no es cobro ni gasto va en `movimientos_cuenta` (entradas, salidas, retiros y aportes de dueños, transferencias y ajustes de cuadre), que solo se inserta por RPC y se anula con `anulado_en`. En un cobro, la cuenta manda: el método (efectivo o transferencia) sale del tipo de la cuenta, así nunca se contradicen y `resumen_financiero` sigue igual. Sin cuenta, se usa la primera activa del tipo (efectivo por defecto), así la app vieja y las RPC anteriores siguen funcionando.
+
+### Context
+
+El dueño pidió un sistema de finanzas completo: cuánto hay en cada banco y en efectivo, entradas y salidas, pagos, deudas y un tablero por mes. Hasta ahora solo se sabía si un cobro fue en efectivo o por transferencia, no a qué banco, y no había forma de anotar retiros, depósitos ni el dinero que ya había.
+
+### Alternatives
+
+| Alternativa | Estado | Razón |
+|---|---|---|
+| Saldo inicial con fecha + movimientos sumados | ADOPTED | Igual que el stock (BR-007): auditable, se corrige anulando y no depende de reconstruir el pasado. |
+| Guardar el saldo en la tabla y actualizarlo | REJECTED | Se descuadra con cualquier error y no deja rastro. |
+| Contar todo desde el primer día de la app | REJECTED | Los cobros viejos no dicen a qué banco entraron y el dinero de antes de la app no está registrado. |
+| Elegir método y luego banco (dos toques) | REJECTED | Un botón por cuenta es un toque (NFR-U-001) y deja claro dónde entró. |
+| Retiros de dueños como una categoría de gasto | REJECTED | Bajarían la ganancia; el dueño los quiere aparte (BR-015). |
+
+### Consequences
+
+- Los cobros, abonos y gastos de antes de la migración quedan en Efectivo o Banreservas según su método; solo cuentan si el dueño pone una fecha de inicio anterior a hoy.
+- "Cuadrar" registra la diferencia como ajuste: si algo no se anotó, el saldo se corrige sin editar nada.
+- Las fases siguientes (movimientos, por cobrar, por pagar y tablero por mes, `roadmap.md`) leen de `v_movimientos_cuentas`.
+

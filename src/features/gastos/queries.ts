@@ -12,6 +12,7 @@ function invalidar(queryClient: QueryClient) {
   return Promise.all([
     queryClient.invalidateQueries({ queryKey: ['gastos'] }),
     queryClient.invalidateQueries({ queryKey: ['finanzas'] }),
+    queryClient.invalidateQueries({ queryKey: ['cuentas'] }),
   ])
 }
 
@@ -36,7 +37,7 @@ export function useGastos(desde: string, hasta: string) {
     queryFn: async () => {
       const { data, error } = await supabase
         .from('gastos')
-        .select('*, categorias_gasto(nombre), perfiles(nombre)')
+        .select('*, categorias_gasto(nombre), perfiles(nombre), cuentas(nombre)')
         .gte('fecha', desde)
         .lte('fecha', hasta)
         .order('fecha', { ascending: false })
@@ -60,6 +61,7 @@ export function useCrearGasto() {
       cantidad: number | null
       fecha: string
       descripcion: string | null
+      cuenta_id: string
     }) => {
       const { data, error } = await supabase.from('gastos').insert(d).select('*').single()
       if (error) throw error

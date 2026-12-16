@@ -12,6 +12,18 @@ vi.mock('@/features/clientes/queries', () => ({
   useCrearCliente: () => ({ mutate: vi.fn(), isPending: false }),
 }))
 
+// FR-090: las cuentas donde puede entrar el pago.
+vi.mock('@/features/cuentas/queries', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/features/cuentas/queries')>()),
+  useCuentas: () => ({
+    data: [
+      { id: 'ef', nombre: 'Efectivo', tipo: 'efectivo', activo: true },
+      { id: 'br', nombre: 'Banreservas', tipo: 'banco', activo: true },
+      { id: 'po', nombre: 'Popular', tipo: 'banco', activo: true },
+    ],
+  }),
+}))
+
 const lista = { minimo_docena: 6, redondeo: 1, actualizado_en: '', actualizado_por: null }
 const listas: ListasPrecios = {
   cruda: { ...lista, id: 1, grupo: 'cruda', precio_suelta: 50, precio_docena: 550, multiplo: 1 },
@@ -125,11 +137,15 @@ describe('PedidoForm', () => {
     )
 
     await user.click(screen.getByRole('radio', { name: 'Pagado' }))
-    await user.click(screen.getByRole('radio', { name: 'Transferencia' }))
+    // Sin elegir, la cuenta marcada es la de efectivo.
+    expect(screen.getByRole('radio', { name: 'Efectivo' })).toHaveAttribute('aria-checked', 'true')
+    await user.click(screen.getByRole('radio', { name: 'Popular' }))
     await user.click(screen.getByRole('button', { name: 'Guardar pedido' }))
     await waitFor(() =>
       expect(onGuardar).toHaveBeenCalledWith(
-        expect.objectContaining({ pago: { metodo: 'transferencia', monto: null } }),
+        expect.objectContaining({
+          pago: { metodo: 'transferencia', cuenta_id: 'po', monto: null },
+        }),
       ),
     )
   })

@@ -10,8 +10,15 @@ describe('esquemas de inventario', () => {
         cantidad: '5',
         costoTotal: '750',
         fecha: '2026-10-06',
+        cuentaId: '',
       }),
-    ).toEqual({ ingredienteId: 'q', cantidad: 5, costoTotal: 750, fecha: '2026-10-06' })
+    ).toEqual({
+      ingredienteId: 'q',
+      cantidad: 5,
+      costoTotal: 750,
+      fecha: '2026-10-06',
+      cuentaId: '',
+    })
   })
 
   it('compra: rechaza cantidad 0 y textos con mensajes en español', () => {

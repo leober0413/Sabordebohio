@@ -4,19 +4,14 @@ import { Link, useParams } from 'react-router'
 
 import { CargandoLista, ErrorCarga } from '@/components/Cargando'
 import { PageHeader } from '@/components/PageHeader'
-import { Segmented } from '@/components/Segmented'
+import { destinoCobro, useCuentas } from '@/features/cuentas/queries'
+import { SelectorCuenta } from '@/features/cuentas/SelectorCuenta'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { PagosPedido } from '@/features/pagos/PagosPedido'
 import { EstadoBadge } from '@/features/pedidos/EstadoBadge'
 import { useCambiarEstado, usePedido } from '@/features/pedidos/queries'
-import {
-  NOMBRE_GRUPO,
-  nombreLinea,
-  type EstadoPedido,
-  type MetodoPago,
-  type Pedido,
-} from '@/features/pedidos/tipos'
+import { NOMBRE_GRUPO, nombreLinea, type EstadoPedido, type Pedido } from '@/features/pedidos/tipos'
 import { formatDinero } from '@/lib/dinero'
 import { formatFechaRelativa, formatHora } from '@/lib/fechas'
 
@@ -146,9 +141,11 @@ function Detalle({ pedido }: { pedido: Pedido }) {
 function Acciones({ pedido }: { pedido: Pedido }) {
   const cambiar = useCambiarEstado()
   // Por defecto se cobra en efectivo al entregar (docs/ui-ux.md §1.1).
-  const [cobro, setCobro] = useState<'no' | MetodoPago>('efectivo')
+  // `cobro`: id de la cuenta, '' = efectivo por defecto, 'no' = fiado.
+  const cuentas = useCuentas().data
+  const [cobro, setCobro] = useState('')
   const debe = pedido.saldo > 0
-  const pago = debe && cobro !== 'no' ? { metodo: cobro, monto: null } : null
+  const pago = debe && cobro !== 'no' ? { ...destinoCobro(cobro, cuentas), monto: null } : null
   const ir = (estado: EstadoPedido, hechoAlMomento = false) =>
     cambiar.mutate({ pedido, estado, hechoAlMomento, pago: estado === 'entregado' ? pago : null })
   const ocupado = cambiar.isPending
@@ -162,15 +159,11 @@ function Acciones({ pedido }: { pedido: Pedido }) {
               <p className="text-sm text-muted-foreground">
                 Al entregar, cobrar {formatDinero(pedido.saldo)}:
               </p>
-              <Segmented
+              <SelectorCuenta
                 label="Cobrar al entregar"
                 value={cobro}
                 onChange={setCobro}
-                options={[
-                  { value: 'efectivo', label: 'Efectivo' },
-                  { value: 'transferencia', label: 'Transferencia' },
-                  { value: 'no', label: 'Fiado' },
-                ]}
+                extra={[{ value: 'no', label: 'Fiado' }]}
               />
             </div>
           )}

@@ -19,7 +19,8 @@ export const pedidoSchema = z
     notas: z.string().max(300, 'Máximo 300 caracteres.'),
     // Pago al crear (FR-041). "pendiente" = por cobrar.
     pagoModo: z.enum(['pendiente', 'completo', 'parcial']),
-    pagoMetodo: z.enum(['efectivo', 'transferencia']),
+    /** Cuenta donde entra el pago; '' = efectivo por defecto (FR-090). */
+    pagoCuenta: z.string(),
     pagoMonto: z.string().trim(),
   })
   .refine((v) => totalUnidades(v.cantidades) + totalUnidades(v.fritas) > 0, {

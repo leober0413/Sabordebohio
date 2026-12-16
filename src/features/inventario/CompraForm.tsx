@@ -1,11 +1,12 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { ShoppingCart } from 'lucide-react'
-import { useForm, useWatch } from 'react-hook-form'
+import { Controller, useForm, useWatch } from 'react-hook-form'
 
 import { FieldError } from '@/components/FieldError'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import { SelectorCuenta } from '@/features/cuentas/SelectorCuenta'
 import { useRegistrarCompra, type Ingrediente } from '@/features/inventario/queries'
 import { compraSchema, type CompraInput, type CompraOutput } from '@/features/inventario/schemas'
 import { hoySD } from '@/lib/fechas'
@@ -35,6 +36,7 @@ export function CompraForm({
       cantidad: '',
       costoTotal: '',
       fecha: hoySD(),
+      cuentaId: '',
     },
   })
   const elegido = useWatch({ control, name: 'ingredienteId' })
@@ -43,7 +45,13 @@ export function CompraForm({
   const onSubmit = (v: CompraOutput) =>
     registrar.mutate(v, {
       onSuccess: () => {
-        reset({ ingredienteId: ingredienteId ?? '', cantidad: '', costoTotal: '', fecha: hoySD() })
+        reset({
+          ingredienteId: ingredienteId ?? '',
+          cantidad: '',
+          costoTotal: '',
+          fecha: hoySD(),
+          cuentaId: '',
+        })
         onListo?.()
       },
     })
@@ -101,6 +109,16 @@ export function CompraForm({
       <div className="flex flex-col gap-2">
         <Label htmlFor="compra-fecha">Fecha</Label>
         <Input id="compra-fecha" type="date" {...register('fecha')} />
+      </div>
+      <div className="flex flex-col gap-2">
+        <span className="text-sm font-medium">Pagado con</span>
+        <Controller
+          control={control}
+          name="cuentaId"
+          render={({ field }) => (
+            <SelectorCuenta label="Pagado con" value={field.value} onChange={field.onChange} />
+          )}
+        />
       </div>
       <Button type="submit" size="lg" disabled={registrar.isPending}>
         <ShoppingCart aria-hidden />

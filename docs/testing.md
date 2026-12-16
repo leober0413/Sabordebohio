@@ -53,6 +53,8 @@
 | 6 crudas + 6 fritas + 6 hojuelas | 875 |
 | 4 crudas + 2 fritas | 330 (cada grupo con su tarifa) |
 
+- Cuentas y saldos (BR-014, BR-015), en `supabase/tests/11_cuentas.test.sql`: cuenta por defecto según el método; con cuenta, el método sale de ella; abonos y compras van a la cuenta elegida; lo anterior a la fecha de inicio no cuenta; un cobro anulado deja de contar; entradas, salidas, retiros (con su dueño) y aportes; una transferencia mueve las dos cuentas y anularla deshace las dos; el cuadre registra la diferencia y no repite si ya cuadra; una cuenta desactivada no recibe movimientos; el intruso no ve ni registra nada.
+
 ### 2. Lógica del frontend — Vitest
 
 - `src/lib/precio.ts` (cálculo en vivo) con la **misma tabla** de casos que la prueba SQL.
@@ -69,6 +71,7 @@ Contra Supabase local con seed:
 1. Crear pedido de 8 catibías → total correcto → marcar listo → entregar → el stock baja 8.
 2. Cliente con dos pedidos fiados → abono → se aplica al más viejo primero.
 3. Registrar conteo de queso bajo el mínimo → aparece la alerta en "Hoy" → registrar compra → la alerta desaparece.
+4. Cuenta nueva → saldo inicial RD$1,000 → entrada, retiro de dueño, mover al efectivo y un gasto pagado con ella → cuadrar → anular la entrada → desactivarla (`e2e/cuentas.spec.ts`).
 
 Se ejecutan en GitHub Actions. En las sesiones de Claude Code en la nube se usa el Chromium preinstalado mediante `PLAYWRIGHT_CHROMIUM_EXECUTABLE` (lo exporta `scripts/session-start.sh`); CI sigue siendo la referencia.
 

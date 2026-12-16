@@ -13,6 +13,8 @@ export const gastoSchema = z.object({
     .refine((n) => n > 0, 'El monto debe ser mayor que cero.'),
   fecha: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Elige la fecha.'),
   descripcion: z.string().trim().max(120, 'Máximo 120 caracteres.'),
+  /** De qué cuenta salió; '' = efectivo por defecto (FR-090). */
+  cuentaId: z.string(),
 })
 
 /** Total del gasto: cantidad × precio por unidad, en centavos exactos. */

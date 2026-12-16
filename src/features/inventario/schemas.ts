@@ -18,6 +18,8 @@ export const compraSchema = z.object({
     .regex(MONTO, 'Escribe cuánto costó, por ejemplo 750.')
     .transform(Number),
   fecha: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Elige la fecha.'),
+  /** De qué cuenta salió el dinero; '' = efectivo por defecto (FR-090). */
+  cuentaId: z.string(),
 })
 
 export type CompraInput = z.input<typeof compraSchema>

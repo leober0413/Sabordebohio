@@ -7,6 +7,7 @@ import {
   History,
   HandCoins,
   House,
+  Landmark,
   Package,
   Plus,
   Receipt,
@@ -30,6 +31,7 @@ const LATERAL = [
   { to: '/inventario', label: 'Inventario', Icono: Package },
   { to: '/gastos', label: 'Gastos', Icono: Receipt },
   { to: '/finanzas', label: 'Finanzas', Icono: ChartColumn },
+  { to: '/cuentas', label: 'Cuentas', Icono: Landmark },
   { to: '/actividad', label: 'Actividad', Icono: History },
   { to: '/ajustes', label: 'Ajustes', Icono: Settings },
 ]
@@ -166,6 +168,7 @@ export function AppLayout() {
                 '/clientes',
                 '/gastos',
                 '/finanzas',
+                '/cuentas',
                 '/actividad',
               ]}
             />

@@ -74,9 +74,11 @@ export const ETIQUETA_METODO: Record<MetodoPago, string> = {
 
 /** Pago que acompaña a crear o entregar: monto null = todo el saldo (FR-041). */
 // `type` y no `interface`: así es asignable a Json en las llamadas RPC.
+// Con `cuenta_id`, el dinero va a esa cuenta y el método sale de ella (FR-090).
 export type PagoRapido = {
   metodo: MetodoPago
   monto: number | null
+  cuenta_id?: string
 }
 
 /** "Pollo" o "Pollo frita". */
