@@ -77,3 +77,33 @@ test('un gasto con cantidad guarda cantidad × precio', async ({ page }) => {
   await expect(fila).toContainText('RD$450.00')
   await expect(fila).toContainText('3 × RD$150.00')
 })
+
+// FR-074, BR-016: un pedido por entregar ya cuenta en las ventas del mes.
+test('ventas del mes suman lo entregado y lo que falta por entregar', async ({ page }) => {
+  await entrarComoDueno(page)
+  const ventas = page.locator('[aria-labelledby="titulo-ventas"]')
+  const parte = (titulo: string) =>
+    ventas.locator('dl > div').filter({ hasText: titulo }).locator('dd').first()
+  const leer = async (locator: ReturnType<typeof parte>) => dinero(await locator.innerText())
+  const total = ventas.locator('p').first()
+
+  // Sin ?periodo, Finanzas abre en el mes.
+  await page.goto('/finanzas')
+  await expect(total).toBeVisible()
+  const totalAntes = await leer(total)
+  const porEntregarAntes = await leer(parte('Por entregar'))
+  const porCobrarAntes = await leer(parte('Falta por cobrar'))
+
+  // Pedido de hoy por cobrar: 1 Res = RD$50.
+  await page.goto('/pedidos/nuevo')
+  await page.getByPlaceholder('Buscar por nombre o teléfono').fill('Ana')
+  await page.getByRole('button', { name: /Ana Martínez/ }).click()
+  await page.getByRole('button', { name: 'Agregar una de Res' }).click()
+  await page.getByRole('button', { name: 'Guardar pedido' }).click()
+  await expect(page).toHaveURL(/\/pedidos/)
+
+  await page.goto('/finanzas')
+  await expect.poll(() => leer(total)).toBe(totalAntes + 50)
+  await expect.poll(() => leer(parte('Por entregar'))).toBe(porEntregarAntes + 50)
+  await expect.poll(() => leer(parte('Falta por cobrar'))).toBe(porCobrarAntes + 50)
+})

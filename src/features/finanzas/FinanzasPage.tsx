@@ -6,28 +6,125 @@ import { SelectorPeriodo } from '@/components/SelectorPeriodo'
 import { usePeriodo } from '@/components/usePeriodo'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { ExportarCard } from '@/features/exportar/ExportarCard'
-import { useResumen, type Resumen } from '@/features/finanzas/queries'
+import { useResumen, type Resumen, type Ventas } from '@/features/finanzas/queries'
 import { formatDinero } from '@/lib/dinero'
+import type { Periodo } from '@/lib/periodos'
 import { cn } from '@/lib/utils'
 
-/** FR-070 a FR-072, BR-010. Los números los calcula el servidor. */
+const DEL_PERIODO: Record<Periodo, string> = {
+  dia: 'del día',
+  semana: 'de la semana',
+  mes: 'del mes',
+}
+
+/** FR-070 a FR-072, FR-074, BR-010. Los números los calcula el servidor. */
 export function FinanzasPage() {
-  const { rango } = usePeriodo('semana')
+  // Por defecto el mes: así lo miran los dueños (FR-074).
+  const { periodo, rango } = usePeriodo('mes')
   const resumen = useResumen(rango.desde, rango.hasta)
 
   return (
     <section className="flex flex-col gap-4">
       <PageHeader titulo="Finanzas" />
-      <SelectorPeriodo porDefecto="semana" />
+      <SelectorPeriodo porDefecto="mes" />
       {resumen.isPending ? (
         <CargandoLista filas={4} />
       ) : resumen.isError ? (
         <ErrorCarga que="el resumen" />
       ) : (
-        <Detalle r={resumen.data} />
+        <>
+          <VentasCard v={resumen.data.ventas} periodo={periodo} />
+          <Detalle r={resumen.data} />
+        </>
       )}
       <ExportarCard rango={rango} />
     </section>
+  )
+}
+
+const pedidosTexto = (n: number) => `${n} ${n === 1 ? 'pedido' : 'pedidos'}`
+
+/**
+ * FR-074, BR-016: lo vendido en pedidos con entrega en el período, ya
+ * entregados o por entregar, y cuánto falta por cobrar de cada parte.
+ */
+function VentasCard({ v, periodo }: { v: Ventas; periodo: Periodo }) {
+  const pctEntregado = v.total > 0 ? Math.round((v.entregado / v.total) * 100) : 0
+  return (
+    <Card aria-labelledby="titulo-ventas">
+      <CardHeader>
+        <CardTitle id="titulo-ventas">Ventas {DEL_PERIODO[periodo]}</CardTitle>
+      </CardHeader>
+      <CardContent className="flex flex-col gap-4">
+        <div>
+          <p className="text-3xl font-bold tabular">{formatDinero(v.total)}</p>
+          <p className="text-sm text-muted-foreground">
+            {pedidosTexto(v.pedidos)} con entrega en este período, entregados y por entregar
+          </p>
+        </div>
+
+        {v.total > 0 && (
+          <div
+            role="meter"
+            aria-label="Parte ya entregada"
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-valuenow={pctEntregado}
+            aria-valuetext={`${pctEntregado}% entregado`}
+            className="h-3 overflow-hidden rounded-full bg-muted"
+          >
+            <div className="h-full rounded-full bg-success" style={{ width: `${pctEntregado}%` }} />
+          </div>
+        )}
+
+        <dl className="grid grid-cols-2 gap-3">
+          <Parte
+            titulo="Entregado"
+            valor={v.entregado}
+            nota={`${pedidosTexto(v.entregado_pedidos)} · deben ${formatDinero(v.entregado_por_cobrar)}`}
+          />
+          <Parte
+            titulo="Por entregar"
+            valor={v.por_entregar}
+            nota={`${pedidosTexto(v.por_entregar_pedidos)} · deben ${formatDinero(v.por_entregar_por_cobrar)}`}
+          />
+          <Parte titulo="Ya pagado" valor={v.pagado} nota="Incluye adelantos" />
+          <Parte
+            titulo="Falta por cobrar"
+            valor={v.por_cobrar}
+            nota="De estos pedidos"
+            destacar={v.por_cobrar > 0}
+          />
+        </dl>
+        <p className="text-xs text-muted-foreground">
+          Cada pedido cuenta en el período de su fecha de entrega, aunque se haya tomado antes. Los
+          cancelados no cuentan. "Vendido" (abajo) solo suma lo ya entregado, por el día en que se
+          entregó.
+        </p>
+      </CardContent>
+    </Card>
+  )
+}
+
+function Parte({
+  titulo,
+  valor,
+  nota,
+  destacar = false,
+}: {
+  titulo: string
+  valor: number
+  nota: string
+  destacar?: boolean
+}) {
+  return (
+    <div className="rounded-lg bg-muted px-3 py-2">
+      <dt className="text-xs text-muted-foreground">{titulo}</dt>
+      <dd className={cn('text-lg font-semibold tabular', destacar && 'text-destructive')}>
+        {formatDinero(valor)}
+      </dd>
+      <dd className="text-xs text-muted-foreground">{nota}</dd>
+    </div>
   )
 }
 
