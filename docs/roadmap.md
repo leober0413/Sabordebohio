@@ -98,6 +98,7 @@ Fases 3 y 4 son independientes entre sí después de la 2.
 Cuentas de banco y efectivo, entradas y salidas, pagos, por cobrar, deudas del negocio y un tablero por mes. Por fases, cada una con su PR:
 
 1. **Cuentas y saldos** · ✅ código terminado (2026-12-16): Efectivo, Banreservas y Popular con saldo inicial; cada cobro, abono, gasto y compra con su cuenta; entradas, salidas, retiros y aportes de dueños, mover entre cuentas y cuadrar (FR-090 a FR-095, BR-014, BR-015, DEC-010).
+   - ✅ **Ventas del mes** (2026-12-16): en Finanzas, el total de los pedidos con entrega en el período, entregados o no, con lo pagado y lo que falta por cobrar (FR-074, BR-016). Finanzas abre en el mes.
 2. **Movimientos**: lista de todo lo que entra y sale, con filtros por mes, cuenta y tipo.
 3. **Por cobrar completo**: quién debe, cuánto y desde cuándo, con "Cobrar por WhatsApp".
 4. **Por pagar**: deudas del negocio (proveedores, préstamos) con sus pagos.

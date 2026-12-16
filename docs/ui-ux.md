@@ -83,7 +83,7 @@ El botón **[+]** central abre un menú rápido: *Nuevo pedido* (principal) · *
 
 **Fiado**: clientes con saldo, ordenados por antigüedad; "Registrar abono".
 
-**Finanzas**: selector Día / Semana / Mes; tarjetas: Vendido · Cobrado · Por cobrar · Gastos · Ganancia aprox.; desglose por producto y por método de pago.
+**Finanzas**: selector Día / Semana / Mes (abre en Mes); arriba, la tarjeta **Ventas del mes** (BR-016): total de los pedidos con entrega en el período, barra de lo entregado, y Entregado · Por entregar · Ya pagado · Falta por cobrar; luego las tarjetas: Vendido · Cobrado · Por cobrar · Gastos · Ganancia aprox.; desglose por producto y por método de pago.
 
 **Cuentas** (FR-090 a FR-095, DEC-010)
 - Arriba tres accesos de un toque: *Entrada* · *Salida* · *Mover*. Debajo, el **total disponible** y una fila por cuenta con su saldo; las que no tienen saldo inicial dicen "Falta el saldo inicial" con la etiqueta *Configurar*, y las que están en negativo lo dicen con texto, no solo en rojo.

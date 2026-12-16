@@ -2,6 +2,20 @@ import { useQuery } from '@tanstack/react-query'
 
 import { supabase } from '@/lib/supabase'
 
+/** BR-016: pedidos con entrega en el período, entregados o no. */
+export interface Ventas {
+  total: number
+  pedidos: number
+  pagado: number
+  por_cobrar: number
+  entregado: number
+  entregado_pedidos: number
+  entregado_por_cobrar: number
+  por_entregar: number
+  por_entregar_pedidos: number
+  por_entregar_por_cobrar: number
+}
+
 export interface Resumen {
   desde: string
   hasta: string
@@ -14,6 +28,7 @@ export interface Resumen {
   por_cobrar: number
   gastos: number
   ganancia_aprox: number
+  ventas: Ventas
   gastos_por_categoria: Array<{ categoria: string; monto: number }>
   unidades_por_sabor: Array<{
     nombre: string
@@ -24,7 +39,7 @@ export interface Resumen {
   }>
 }
 
-/** FR-070 a FR-072, BR-010 (cálculo en el servidor: resumen_financiero). */
+/** FR-070 a FR-072, FR-074, BR-010, BR-016 (cálculo en el servidor: resumen_financiero). */
 export function useResumen(desde: string, hasta: string) {
   return useQuery({
     queryKey: ['finanzas', desde, hasta],
