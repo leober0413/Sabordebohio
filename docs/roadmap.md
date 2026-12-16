@@ -93,6 +93,16 @@ Fases 3 y 4 son independientes entre sí después de la 2.
 - Tablero de inicio: producción por sabor y pendiente por cliente (FR-034, DEC-008).
 - Hojuelas y catibías fritas con su propia lista de precios (FR-005, FR-006, BR-013, DEC-009).
 
+## Finanzas completo (pedido del dueño, 2026-12-16)
+
+Cuentas de banco y efectivo, entradas y salidas, pagos, por cobrar, deudas del negocio y un tablero por mes. Por fases, cada una con su PR:
+
+1. **Cuentas y saldos** · ✅ código terminado (2026-12-16): Efectivo, Banreservas y Popular con saldo inicial; cada cobro, abono, gasto y compra con su cuenta; entradas, salidas, retiros y aportes de dueños, mover entre cuentas y cuadrar (FR-090 a FR-095, BR-014, BR-015, DEC-010).
+2. **Movimientos**: lista de todo lo que entra y sale, con filtros por mes, cuenta y tipo.
+3. **Por cobrar completo**: quién debe, cuánto y desde cuándo, con "Cobrar por WhatsApp".
+4. **Por pagar**: deudas del negocio (proveedores, préstamos) con sus pagos.
+5. **Tablero de Finanzas por mes**: comparación con el mes anterior, gráfico de 12 meses y cierre de mes.
+
 ## Después del MVP (no planificado)
 
 Descuento de ingredientes por receta, notificaciones push, integración con WhatsApp, catálogo público. Ver "Fuera del alcance" en `mvp.md`.

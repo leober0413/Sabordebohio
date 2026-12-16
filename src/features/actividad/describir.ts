@@ -12,9 +12,9 @@ export type Area = 'pedidos' | 'dinero' | 'inventario' | 'catalogo'
 
 export const ENTIDADES: Record<Area, string[]> = {
   pedidos: ['pedido'],
-  dinero: ['pago', 'abono', 'gasto', 'compra'],
+  dinero: ['pago', 'abono', 'gasto', 'compra', 'movimiento_cuenta'],
   inventario: ['tanda', 'ajuste_producto', 'ajuste_ingrediente', 'compra'],
-  catalogo: ['cliente', 'producto', 'ingrediente', 'categoria_gasto', 'precios'],
+  catalogo: ['cliente', 'producto', 'ingrediente', 'categoria_gasto', 'precios', 'cuenta'],
 }
 
 export interface EntradaActividad {
@@ -83,6 +83,7 @@ const CAMPOS: Record<string, Array<[campo: string, etiqueta: string, formato: Fo
     ['monto', 'Monto', dinero],
     ['fecha', 'Fecha', fecha],
     ['descripcion', 'Descripción', texto],
+    ['cuenta', 'Cuenta', texto],
   ],
   cliente: [
     ['nombre', 'Nombre', texto],
@@ -99,6 +100,11 @@ const CAMPOS: Record<string, Array<[campo: string, etiqueta: string, formato: Fo
     ['stock_minimo', 'Mínimo', numero],
   ],
   categoria_gasto: [['nombre', 'Nombre', texto]],
+  cuenta: [
+    ['nombre', 'Nombre', texto],
+    ['saldo_inicial', 'Saldo inicial', dinero],
+    ['inicio', 'Desde', fecha],
+  ],
   precios: [
     ['precio_suelta', 'Precio suelta', dinero],
     ['precio_docena', 'Precio docena', dinero],
@@ -112,6 +118,7 @@ const NOMBRES: Record<string, string> = {
   producto: 'el sabor',
   ingrediente: 'el ingrediente',
   categoria_gasto: 'la categoría',
+  cuenta: 'la cuenta',
 }
 
 function igual(a: unknown, b: unknown) {
@@ -228,7 +235,9 @@ function describirAnulable(
   enlace: string | null,
 ): Descripcion {
   const monto = dinero(despues.monto)
-  const metodo = vacio(despues.metodo) ? '' : ` (${String(despues.metodo)})`
+  // La cuenta (desde FR-090) dice más que el método: "(Banreservas)".
+  const donde = vacio(despues.cuenta) ? despues.metodo : despues.cuenta
+  const metodo = vacio(donde) ? '' : ` (${String(donde)})`
   const titulo =
     e.accion === 'anular'
       ? `Anuló ${que} de ${monto}`
@@ -280,7 +289,12 @@ function describirCatalogo(e: EntradaActividad, antes: Foto, despues: Foto): Des
   }
   const que = NOMBRES[e.entidad] ?? 'un registro'
   const nombre = texto(despues.nombre)
-  const enlace = e.entidad === 'cliente' ? `/clientes/${e.entidad_id}` : null
+  const enlace =
+    e.entidad === 'cliente'
+      ? `/clientes/${e.entidad_id}`
+      : e.entidad === 'cuenta'
+        ? `/cuentas/${e.entidad_id}`
+        : null
   if (e.accion === 'crear') {
     return { area, titulo: `Agregó ${que} ${nombre}`, detalle: null, cambios: [], enlace }
   }
@@ -291,6 +305,51 @@ function describirCatalogo(e: EntradaActividad, antes: Foto, despues: Foto): Des
   }
   if (cambios.length === 0) return null
   return { area, titulo: `Editó ${que} ${nombre}`, detalle: null, cambios, enlace }
+}
+
+const MOVIMIENTOS_CUENTA: Record<string, string> = {
+  entrada: 'una entrada',
+  salida: 'una salida',
+  retiro: 'un retiro',
+  aporte: 'un aporte',
+  ajuste: 'un cuadre',
+}
+
+/** FR-092 a FR-095: entradas, salidas, retiros, aportes, transferencias y cuadres. */
+function describirMovimientoCuenta(e: EntradaActividad, despues: Foto): Descripcion {
+  const monto = dinero(Math.abs(Number(despues.monto)))
+  const cuenta = texto(despues.cuenta)
+  const enlace = vacio(despues.cuenta_id) ? null : `/cuentas/${String(despues.cuenta_id)}`
+  const anulo = e.accion === 'anular'
+  const nota = despues.descripcion as string | null
+  if (despues.tipo === 'transferencia') {
+    return {
+      area: 'dinero',
+      titulo: `${anulo ? 'Anuló: movió' : 'Movió'} ${monto} de ${cuenta} a ${texto(despues.destino)}`,
+      detalle: nota || null,
+      cambios: [],
+      enlace,
+    }
+  }
+  const que = MOVIMIENTOS_CUENTA[String(despues.tipo)] ?? 'un movimiento'
+  const dueno = vacio(despues.dueno) ? null : `De ${String(despues.dueno)}`
+  if (despues.tipo === 'ajuste') {
+    const sentido = Number(despues.monto) > 0 ? 'sobraban' : 'faltaban'
+    return {
+      area: 'dinero',
+      titulo: `${anulo ? 'Anuló el cuadre' : 'Cuadró'} ${cuenta}: ${sentido} ${monto}`,
+      detalle: null,
+      cambios: [],
+      enlace,
+    }
+  }
+  return {
+    area: 'dinero',
+    titulo: `${anulo ? 'Anuló' : 'Registró'} ${que} de ${monto} (${cuenta})`,
+    detalle: unir(dueno, nota),
+    cambios: [],
+    enlace,
+  }
 }
 
 /** `null` si la entrada no tiene nada que mostrar (por ejemplo, guardar sin cambios). */
@@ -349,6 +408,8 @@ export function describir(e: EntradaActividad): Descripcion | null {
         enlace: null,
       }
     }
+    case 'movimiento_cuenta':
+      return describirMovimientoCuenta(e, despues)
     case 'tanda':
       return {
         area: 'inventario',
@@ -364,6 +425,7 @@ export function describir(e: EntradaActividad): Descripcion | null {
     case 'producto':
     case 'ingrediente':
     case 'categoria_gasto':
+    case 'cuenta':
     case 'precios':
       return describirCatalogo(e, antes, despues)
     default:

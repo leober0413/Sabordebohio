@@ -64,7 +64,8 @@ test('pedido "Pagado" al crear y cobro al entregar (FR-041)', async ({ page }) =
   await expect(porCobrar).toContainText('Por cobrar')
   await porCobrar.getByRole('link').click()
 
-  await page.getByRole('radio', { name: 'Transferencia' }).click()
+  // FR-090: se elige la cuenta donde entra el cobro.
+  await page.getByRole('radio', { name: 'Banreservas' }).click()
   await page.getByRole('button', { name: 'Entregar y cobrar RD$50.00' }).click()
-  await expect(page.getByRole('list', { name: 'Pagos registrados' })).toContainText('Transferencia')
+  await expect(page.getByRole('list', { name: 'Pagos registrados' })).toContainText('Banreservas')
 })

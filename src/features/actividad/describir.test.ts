@@ -216,6 +216,70 @@ describe('describir', () => {
       cambios: [{ campo: 'Precio docena', antes: 'RD$750.00', despues: 'RD$800.00' }],
     })
   })
+  it('FR-090: el pago dice a qué cuenta entró', () => {
+    const pago = {
+      pedido_id: 'p1',
+      cliente: 'Ana',
+      monto: 100,
+      metodo: 'transferencia',
+      cuenta: 'Popular',
+    }
+    expect(describir(entrada({ entidad: 'pago', despues: pago }))?.titulo).toBe(
+      'Registró un pago de RD$100.00 (Popular)',
+    )
+  })
+
+  it('cuentas: saldo inicial, retiros, transferencias y cuadres (FR-091 a FR-095)', () => {
+    const cuenta = {
+      nombre: 'Popular',
+      tipo: 'banco',
+      activo: true,
+      saldo_inicial: 0,
+      inicio: null,
+    }
+    expect(
+      describir(
+        entrada({
+          entidad: 'cuenta',
+          entidad_id: 'cu1',
+          accion: 'editar',
+          antes: cuenta,
+          despues: { ...cuenta, saldo_inicial: 2500, inicio: '2026-12-16' },
+        }),
+      ),
+    ).toMatchObject({
+      area: 'catalogo',
+      titulo: 'Editó la cuenta Popular',
+      enlace: '/cuentas/cu1',
+      cambios: [
+        { campo: 'Saldo inicial', antes: 'RD$0.00', despues: 'RD$2,500.00' },
+        { campo: 'Desde', antes: '—', despues: 'mié, 16 dic' },
+      ],
+    })
+
+    const mov = (m: Record<string, unknown>, accion = 'crear') =>
+      describir(
+        entrada({
+          entidad: 'movimiento_cuenta',
+          accion,
+          despues: { cuenta_id: 'cu1', cuenta: 'Efectivo', descripcion: null, dueno: null, ...m },
+        }),
+      )
+    expect(mov({ tipo: 'retiro', monto: -300, dueno: 'María' })).toMatchObject({
+      area: 'dinero',
+      titulo: 'Registró un retiro de RD$300.00 (Efectivo)',
+      detalle: 'De María',
+      enlace: '/cuentas/cu1',
+    })
+    expect(mov({ tipo: 'transferencia', monto: -1000, destino: 'Banreservas' })?.titulo).toBe(
+      'Movió RD$1,000.00 de Efectivo a Banreservas',
+    )
+    expect(mov({ tipo: 'ajuste', monto: -50 })?.titulo).toBe('Cuadró Efectivo: faltaban RD$50.00')
+    expect(mov({ tipo: 'entrada', monto: 500, descripcion: 'Préstamo' }, 'anular')).toMatchObject({
+      titulo: 'Anuló una entrada de RD$500.00 (Efectivo)',
+      detalle: 'Préstamo',
+    })
+  })
 })
 
 describe('resumenCantidades', () => {

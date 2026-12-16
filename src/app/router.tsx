@@ -7,6 +7,9 @@ import { AjustesPage } from '@/features/ajustes/AjustesPage'
 import { LoginPage } from '@/features/auth/LoginPage'
 import { ClientePage } from '@/features/clientes/ClientePage'
 import { ClientesPage } from '@/features/clientes/ClientesPage'
+import { CuentaPage } from '@/features/cuentas/CuentaPage'
+import { CuentasPage } from '@/features/cuentas/CuentasPage'
+import { MovimientoPage } from '@/features/cuentas/MovimientoPage'
 import { FiadoPage } from '@/features/clientes/FiadoPage'
 import { RequireDueno } from '@/features/auth/RequireDueno'
 import { FinanzasPage } from '@/features/finanzas/FinanzasPage'
@@ -49,6 +52,9 @@ export const router = createBrowserRouter([
       { path: 'gastos', element: <GastosPage /> },
       { path: 'gastos/nuevo', element: <GastoNuevoPage /> },
       { path: 'finanzas', element: <FinanzasPage /> },
+      { path: 'cuentas', element: <CuentasPage /> },
+      { path: 'cuentas/movimiento', element: <MovimientoPage /> },
+      { path: 'cuentas/:id', element: <CuentaPage /> },
       { path: 'actividad', element: <ActividadPage /> },
       { path: 'mas', element: <MasPage /> },
       { path: 'ajustes', element: <AjustesPage /> },

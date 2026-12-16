@@ -53,7 +53,7 @@ export async function exportarPedidos(r: Rango) {
 export async function exportarPagos(r: Rango) {
   const { data, error } = await supabase
     .from('pagos')
-    .select('*, pedidos(fecha_entrega, clientes(nombre)), perfiles(nombre)')
+    .select('*, pedidos(fecha_entrega, clientes(nombre)), perfiles(nombre), cuentas(nombre)')
     .gte('fecha', r.desde)
     .lte('fecha', r.hasta)
     .order('fecha')
@@ -70,6 +70,8 @@ export async function exportarPagos(r: Rango) {
       { titulo: 'De un abono', valor: (p) => siNo(p.abono_id) },
       { titulo: 'Anulado', valor: (p) => siNo(p.anulado_en) },
       { titulo: 'Registrado por', valor: (p) => p.perfiles?.nombre },
+      // Al final, para no mover las columnas de quien ya usa estas hojas.
+      { titulo: 'Cuenta', valor: (p) => p.cuentas?.nombre },
     ]),
   )
   return data.length
@@ -79,7 +81,7 @@ export async function exportarPagos(r: Rango) {
 export async function exportarGastos(r: Rango) {
   const { data, error } = await supabase
     .from('gastos')
-    .select('*, categorias_gasto(nombre), perfiles(nombre)')
+    .select('*, categorias_gasto(nombre), perfiles(nombre), cuentas(nombre)')
     .gte('fecha', r.desde)
     .lte('fecha', r.hasta)
     .order('fecha')
@@ -97,6 +99,7 @@ export async function exportarGastos(r: Rango) {
       { titulo: 'Registrado por', valor: (g) => g.perfiles?.nombre },
       // Al final, para no mover las columnas de quien ya usa estas hojas.
       { titulo: 'Cantidad', valor: (g) => g.cantidad },
+      { titulo: 'Cuenta', valor: (g) => g.cuentas?.nombre },
     ]),
   )
   return data.length

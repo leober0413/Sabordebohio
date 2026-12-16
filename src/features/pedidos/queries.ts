@@ -107,6 +107,9 @@ export function invalidar(queryClient: QueryClient) {
     queryClient.invalidateQueries({ queryKey: ['stock'] }),
     queryClient.invalidateQueries({ queryKey: ['pagos'] }),
     queryClient.invalidateQueries({ queryKey: ['saldos'] }),
+    // Los cobros cambian los saldos de las cuentas (FR-090).
+    queryClient.invalidateQueries({ queryKey: ['cuentas'] }),
+    queryClient.invalidateQueries({ queryKey: ['finanzas'] }),
   ])
 }
 

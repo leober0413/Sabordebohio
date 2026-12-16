@@ -2,14 +2,16 @@ import { Banknote, Landmark } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
 
 import { FieldError } from '@/components/FieldError'
-import { Segmented } from '@/components/Segmented'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import { ICONO_CUENTA } from '@/features/cuentas/iconos'
+import { destinoCobro, metodoDeCuenta, useCuentas } from '@/features/cuentas/queries'
+import { SelectorCuenta } from '@/features/cuentas/SelectorCuenta'
 import { PagoBadge } from '@/features/pagos/PagoBadge'
 import { useAnularPago, usePagosPedido, useRegistrarPago } from '@/features/pagos/queries'
-import { ETIQUETA_METODO, type MetodoPago, type Pedido } from '@/features/pedidos/tipos'
+import { ETIQUETA_METODO, type Pedido } from '@/features/pedidos/tipos'
 import { formatDinero } from '@/lib/dinero'
 import { formatFechaRelativa } from '@/lib/fechas'
 import { cn } from '@/lib/utils'
@@ -21,6 +23,7 @@ export function PagosPedido({ pedido }: { pedido: Pedido }) {
   const pagos = usePagosPedido(pedido.id)
   const registrar = useRegistrarPago()
   const anular = useAnularPago()
+  const cuentas = useCuentas().data?.filter((c) => c.activo)
   const [otroMonto, setOtroMonto] = useState(false)
 
   const puedeCobrar = pedido.estado !== 'cancelado' && pedido.saldo > 0
@@ -43,20 +46,26 @@ export function PagosPedido({ pedido }: { pedido: Pedido }) {
         {puedeCobrar && !otroMonto && (
           <div className="flex flex-col gap-2">
             <p className="text-sm text-muted-foreground">Cobrar {formatDinero(pedido.saldo)}:</p>
-            <div className="grid grid-cols-2 gap-2">
-              {(['efectivo', 'transferencia'] as const).map((metodo) => {
-                const Icono = ICONO_METODO[metodo]
+            {/* Un botón por cuenta (FR-090): un toque cobra y dice dónde entró. */}
+            <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+              {(cuentas ?? []).map((c, i) => {
+                const Icono = ICONO_CUENTA[c.tipo]
                 return (
                   <Button
-                    key={metodo}
-                    variant={metodo === 'efectivo' ? 'default' : 'secondary'}
+                    key={c.id}
+                    variant={i === 0 ? 'default' : 'secondary'}
                     disabled={registrar.isPending}
                     onClick={() =>
-                      registrar.mutate({ pedidoId: pedido.id, monto: pedido.saldo, metodo })
+                      registrar.mutate({
+                        pedidoId: pedido.id,
+                        monto: pedido.saldo,
+                        metodo: metodoDeCuenta(c.tipo),
+                        cuenta_id: c.id,
+                      })
                     }
                   >
                     <Icono aria-hidden />
-                    {ETIQUETA_METODO[metodo]}
+                    <span className="truncate">{c.nombre}</span>
                   </Button>
                 )
               })}
@@ -88,7 +97,8 @@ export function PagosPedido({ pedido }: { pedido: Pedido }) {
                       {formatDinero(p.monto)}
                     </p>
                     <p className="text-xs text-muted-foreground">
-                      {ETIQUETA_METODO[p.metodo]} · {formatFechaRelativa(p.fecha)}
+                      {p.cuentas?.nombre ?? ETIQUETA_METODO[p.metodo]} ·{' '}
+                      {formatFechaRelativa(p.fecha)}
                       {p.abono_id && ' · de un abono'}
                       {p.anulado_en && ' · anulado'}
                     </p>
@@ -136,7 +146,8 @@ function Cifra({
 function OtroMonto({ pedido, onListo }: { pedido: Pedido; onListo: () => void }) {
   const registrar = useRegistrarPago()
   const [monto, setMonto] = useState('')
-  const [metodo, setMetodo] = useState<MetodoPago>('efectivo')
+  const cuentas = useCuentas().data
+  const [cuenta, setCuenta] = useState('')
   const [error, setError] = useState<string>()
 
   const onSubmit = (e: FormEvent) => {
@@ -148,7 +159,10 @@ function OtroMonto({ pedido, onListo }: { pedido: Pedido; onListo: () => void })
       return setError(`No puede ser más de lo que debe (${formatDinero(pedido.saldo)}).`)
     }
     setError(undefined)
-    registrar.mutate({ pedidoId: pedido.id, monto: Number(monto), metodo }, { onSuccess: onListo })
+    registrar.mutate(
+      { pedidoId: pedido.id, monto: Number(monto), ...destinoCobro(cuenta, cuentas) },
+      { onSuccess: onListo },
+    )
   }
 
   return (
@@ -167,15 +181,7 @@ function OtroMonto({ pedido, onListo }: { pedido: Pedido; onListo: () => void })
         />
         <FieldError id="otro-monto-error" message={error} />
       </div>
-      <Segmented
-        label="Método de pago"
-        value={metodo}
-        onChange={setMetodo}
-        options={[
-          { value: 'efectivo', label: 'Efectivo' },
-          { value: 'transferencia', label: 'Transferencia' },
-        ]}
-      />
+      <SelectorCuenta label="Dónde entró" value={cuenta} onChange={setCuenta} />
       <div className="flex gap-2">
         <Button type="button" variant="ghost" className="flex-1" onClick={onListo}>
           Cancelar

@@ -5,11 +5,12 @@ import { useParams } from 'react-router'
 import { CargandoLista, ErrorCarga } from '@/components/Cargando'
 import { FieldError } from '@/components/FieldError'
 import { PageHeader } from '@/components/PageHeader'
-import { Segmented } from '@/components/Segmented'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import { destinoCobro, useCuentas } from '@/features/cuentas/queries'
+import { SelectorCuenta } from '@/features/cuentas/SelectorCuenta'
 import { useCliente } from '@/features/clientes/queries'
 import {
   useAbonosCliente,
@@ -19,7 +20,7 @@ import {
 } from '@/features/pagos/queries'
 import { PedidoCard } from '@/features/pedidos/PedidoCard'
 import { usePedidosCliente } from '@/features/pedidos/queries'
-import { ETIQUETA_METODO, type MetodoPago, type Pedido } from '@/features/pedidos/tipos'
+import { ETIQUETA_METODO, type Pedido } from '@/features/pedidos/tipos'
 import { formatDinero } from '@/lib/dinero'
 import { formatFechaCorta, formatFechaRelativa } from '@/lib/fechas'
 import { cn } from '@/lib/utils'
@@ -115,7 +116,8 @@ function AbonoForm({
 }) {
   const registrar = useRegistrarAbono()
   const [monto, setMonto] = useState('')
-  const [metodo, setMetodo] = useState<MetodoPago>('efectivo')
+  const cuentas = useCuentas().data
+  const [cuenta, setCuenta] = useState('')
   const [pedidoId, setPedidoId] = useState('')
   const [error, setError] = useState<string>()
 
@@ -139,7 +141,12 @@ function AbonoForm({
     if (Number(monto) > tope) return setError(`No puede ser más de ${formatDinero(tope)}.`)
     setError(undefined)
     registrar.mutate(
-      { clienteId, monto: Number(monto), metodo, pedidoId: pedidoId || null },
+      {
+        clienteId,
+        monto: Number(monto),
+        ...destinoCobro(cuenta, cuentas),
+        pedidoId: pedidoId || null,
+      },
       { onSuccess: () => setMonto('') },
     )
   }
@@ -169,15 +176,7 @@ function AbonoForm({
             </div>
             <FieldError id="abono-error" message={error} />
           </div>
-          <Segmented
-            label="Método de pago del abono"
-            value={metodo}
-            onChange={setMetodo}
-            options={[
-              { value: 'efectivo', label: 'Efectivo' },
-              { value: 'transferencia', label: 'Transferencia' },
-            ]}
-          />
+          <SelectorCuenta label="Dónde entró el abono" value={cuenta} onChange={setCuenta} />
           <div className="flex flex-col gap-2">
             <Label htmlFor="abono-pedido">Aplicar a</Label>
             <select
@@ -226,7 +225,7 @@ function Abonos({ clienteId }: { clienteId: string }) {
                 {formatDinero(a.monto)}
               </p>
               <p className="text-xs text-muted-foreground">
-                {ETIQUETA_METODO[a.metodo]} · {formatFechaRelativa(a.fecha)}
+                {a.cuentas?.nombre ?? ETIQUETA_METODO[a.metodo]} · {formatFechaRelativa(a.fecha)}
                 {a.anulado_en && ' · anulado'}
               </p>
             </div>

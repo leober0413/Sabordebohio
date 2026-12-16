@@ -7,6 +7,8 @@ import { Stepper } from '@/components/Stepper'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import { cuentaPorDefecto, useCuentas } from '@/features/cuentas/queries'
+import { SelectorCuenta } from '@/features/cuentas/SelectorCuenta'
 import { useCrearGasto, type Categoria } from '@/features/gastos/queries'
 import {
   gastoSchema,
@@ -29,14 +31,23 @@ export function GastoForm({
   onListo?: () => void
 }) {
   const crear = useCrearGasto()
+  const cuentas = useCuentas().data
   // "Ingredientes" se usa para compras, que se registran desde Inventario.
   const opciones = categorias.filter((c) => c.activo && !c.es_sistema)
-  const vacio = { categoriaId: '', cantidad: 1, monto: '', fecha: hoySD(), descripcion: '' }
+  const vacio = {
+    categoriaId: '',
+    cantidad: 1,
+    monto: '',
+    fecha: hoySD(),
+    descripcion: '',
+    cuentaId: '',
+  }
   const {
     control,
     register,
     handleSubmit,
     reset,
+    setError,
     formState: { errors },
   } = useForm<GastoInput, unknown, GastoOutput>({
     resolver: zodResolver(gastoSchema),
@@ -45,9 +56,15 @@ export function GastoForm({
   const [cantidad, monto] = useWatch({ control, name: ['cantidad', 'monto'] })
   const precio = /^\d+(\.\d{1,2})?$/.test(monto.trim()) ? Number(monto) : 0
 
-  const onSubmit = (v: GastoOutput) =>
+  const onSubmit = (v: GastoOutput) => {
+    // Sin elegir, sale del efectivo (la misma cuenta que usaría el servidor).
+    const cuentaId = v.cuentaId || cuentaPorDefecto(cuentas)?.id
+    if (!cuentaId) {
+      return setError('cuentaId', { message: 'Elige de qué cuenta salió el dinero.' })
+    }
     crear.mutate(
       {
+        cuenta_id: cuentaId,
         categoria_id: v.categoriaId,
         monto: totalGasto(v.cantidad, v.monto),
         cantidad: v.cantidad > 1 ? v.cantidad : null,
@@ -61,6 +78,7 @@ export function GastoForm({
         },
       },
     )
+  }
 
   if (opciones.length === 0) {
     return (
@@ -131,6 +149,17 @@ export function GastoForm({
           />
           <FieldError id="gasto-descripcion-error" message={errors.descripcion?.message} />
         </div>
+      </div>
+      <div className="flex flex-col gap-2">
+        <span className="text-sm font-medium">Pagado con</span>
+        <Controller
+          control={control}
+          name="cuentaId"
+          render={({ field }) => (
+            <SelectorCuenta label="Pagado con" value={field.value} onChange={field.onChange} />
+          )}
+        />
+        <FieldError id="gasto-cuenta-error" message={errors.cuentaId?.message} />
       </div>
       {cantidad > 1 && (
         <p className="text-sm text-muted-foreground tabular" aria-live="polite">
