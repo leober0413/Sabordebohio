@@ -108,3 +108,36 @@ test('pedido con fritas y hojuelas: total por grupos y el stock baja', async ({ 
   expect(await stockDe(page, 'Pollo')).toBe(polloAntes - 6)
   expect(await stockDe(page, 'Hojuelas')).toBe(hojuelasAntes - 6)
 })
+
+// DEC-011: en la pantalla de Pedidos (tarjeta en celular, tabla en PC), listo y
+// entregar piden confirmación; "Volver" no cambia nada.
+test('en Pedidos, marcar listo y entregar piden confirmación', async ({ page }) => {
+  await entrarComoDueno(page)
+  await page.goto('/pedidos/nuevo')
+  const cliente = `Cliente lista ${Date.now()}`
+  await page.getByRole('button', { name: 'Nuevo cliente' }).click()
+  await page.getByLabel('Nombre').fill(cliente)
+  await page.getByRole('button', { name: 'Crear cliente' }).click()
+  await expect(page.getByText(cliente, { exact: true })).toBeVisible()
+  await page.getByRole('button', { name: 'Agregar una de Queso' }).click()
+  await page.getByRole('button', { name: 'Guardar pedido' }).click()
+  await expect(page.getByRole('heading', { name: 'Inicio', exact: true })).toBeVisible()
+
+  await page.goto('/pedidos')
+  const boton = (accion: string) =>
+    page.getByRole('button', { name: `${accion}: pedido de ${cliente}` }).filter({ visible: true })
+  const dialogo = page.getByRole('alertdialog')
+
+  await boton('Listo').click()
+  await expect(dialogo).toContainText(`¿Marcar listo el pedido de ${cliente}?`)
+  await dialogo.getByRole('button', { name: 'Volver' }).click()
+  await expect(dialogo).toHaveCount(0)
+  await expect(boton('Listo')).toBeVisible()
+
+  await boton('Listo').click()
+  await confirmar(page, 'Marcar listo')
+  await boton('Entregar').click()
+  await expect(dialogo).toContainText('Queda debiendo RD$50.00 (fiado).')
+  await confirmar(page, 'Entregar')
+  await expect(boton('Entregar')).toHaveCount(0)
+})
