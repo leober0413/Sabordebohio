@@ -65,7 +65,7 @@ npm run test:e2e             # Playwright (build + preview en el puerto 4173)
 
 - Diseña primero para el celular, con 360 px de ancho. Las áreas táctiles miden al menos 44 px. En pantallas anchas se usa menú lateral.
 - La meta es registrar un pedido en menos de 30 segundos (NFR-U-001). Por defecto la fecha es hoy, las cantidades se ponen con − / + y el pago es de un toque.
-- Las acciones reversibles se confirman con un toast y "Deshacer", sin diálogos de "¿Está seguro?".
+- Las acciones reversibles se confirman con un toast y "Deshacer". Marcar listo, entregar y registrar un pago además piden confirmación en una ventana antes de hacerse (DEC-011). Las demás no llevan diálogo de "¿Está seguro?".
 - Los pedidos atrasados y las alertas de stock van arriba, con icono y texto además del color.
 - Los estados vacíos explican qué hacer. Usa skeletons al cargar.
 - Debe funcionar en modo claro y oscuro, y el contraste del texto debe ser de al menos 4.5:1.

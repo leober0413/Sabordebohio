@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test'
 
-import { entrarComoDueno } from './helpers.ts'
+import { confirmar, entrarComoDueno } from './helpers.ts'
 
 // docs/testing.md · E2E 2: cliente con dos pedidos fiados → abono → se aplica al más viejo primero.
 // Seed: Pedro Gómez debe RD$200 (4 pollo, hace 6 días) y RD$275 (6 res, hace 2 días).
@@ -67,5 +67,40 @@ test('pedido "Pagado" al crear y cobro al entregar (FR-041)', async ({ page }) =
   // FR-090: se elige la cuenta donde entra el cobro.
   await page.getByRole('radio', { name: 'Banreservas' }).click()
   await page.getByRole('button', { name: 'Entregar y cobrar RD$50.00' }).click()
+  // La ventana dice cuánto se cobra y dónde (docs/ui-ux.md §1.6).
+  await expect(page.getByRole('alertdialog')).toContainText('Se cobran RD$50.00 en Banreservas.')
+  await confirmar(page, 'Entregar y cobrar')
   await expect(page.getByRole('list', { name: 'Pagos registrados' })).toContainText('Banreservas')
+})
+
+// docs/ui-ux.md §1.6: registrar un pago pide confirmación; "Volver" no cobra nada.
+test('cobrar desde el pedido pide confirmación y mantiene "Deshacer"', async ({ page }) => {
+  await entrarComoDueno(page)
+  await page.goto('/pedidos/nuevo')
+  await page.getByPlaceholder('Buscar por nombre o teléfono').fill('Ana')
+  await page.getByRole('button', { name: /Ana Martínez/ }).click()
+  await page.getByRole('button', { name: 'Agregar una de Pollo' }).click()
+  await page.getByRole('button', { name: 'Guardar pedido' }).click()
+  await page
+    .getByRole('article')
+    .filter({ hasText: '1 Pollo' })
+    .filter({ hasText: 'Ana Martínez' })
+    .last()
+    .getByRole('link')
+    .click()
+
+  const pagos = page.getByRole('list', { name: 'Pagos registrados' })
+  await page.getByRole('button', { name: 'Popular', exact: true }).click()
+  const dialogo = page.getByRole('alertdialog')
+  await expect(dialogo).toContainText('¿Cobrar RD$50.00 en Popular?')
+  await expect(dialogo).toContainText('Con esto queda pagado.')
+  await dialogo.getByRole('button', { name: 'Volver' }).click()
+  await expect(dialogo).toHaveCount(0)
+  await expect(pagos).toHaveCount(0)
+
+  await page.getByRole('button', { name: 'Popular', exact: true }).click()
+  await confirmar(page, 'Cobrar')
+  await expect(pagos).toContainText('Popular')
+  await page.getByRole('button', { name: 'Deshacer' }).click()
+  await expect(pagos).toContainText('anulado')
 })

@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test'
 
-import { entrarComoDueno } from './helpers.ts'
+import { confirmar, entrarComoDueno } from './helpers.ts'
 
 async function stockDe(page: Page, sabor: string): Promise<number> {
   await page.goto('/inventario')
@@ -38,8 +38,10 @@ test('pedido de 8 catibías: total, listo, entregar y el stock baja 8', async ({
   await expect(tarjeta).toContainText('RD$367.00')
 
   await tarjeta.getByRole('button', { name: /^Listo/ }).click()
+  await confirmar(page, 'Marcar listo')
   await expect(tarjeta.getByText('Listo', { exact: true })).toBeVisible()
   await tarjeta.getByRole('button', { name: /^Entregar/ }).click()
+  await confirmar(page, 'Entregar')
   // Entregado sale de "Hoy" (FR-030).
   await expect(tarjeta).toHaveCount(0)
 
@@ -54,6 +56,7 @@ test('"Deshacer" una entrega devuelve el stock (BR-006)', async ({ page }) => {
   // Pedido del seed: Juan Rodríguez, 12 de res, listo.
   const tarjeta = page.getByRole('article').filter({ hasText: '12 Res' }).first()
   await tarjeta.getByRole('button', { name: /^Entregar/ }).click()
+  await confirmar(page, 'Entregar')
   await page.getByRole('button', { name: 'Deshacer' }).click()
   await expect(page.getByText(/Se deshizo/)).toBeVisible()
 
@@ -96,8 +99,10 @@ test('pedido con fritas y hojuelas: total por grupos y el stock baja', async ({ 
   const tarjeta = page.getByRole('article').filter({ hasText: cliente })
   await expect(tarjeta).toContainText('6 Pollo frita · 6 Hojuelas')
   await tarjeta.getByRole('button', { name: /^Listo/ }).click()
+  await confirmar(page, 'Marcar listo')
   await expect(tarjeta.getByText('Listo', { exact: true })).toBeVisible()
   await tarjeta.getByRole('button', { name: /^Entregar/ }).click()
+  await confirmar(page, 'Entregar')
   await expect(tarjeta).toHaveCount(0)
 
   expect(await stockDe(page, 'Pollo')).toBe(polloAntes - 6)
