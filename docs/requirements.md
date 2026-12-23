@@ -40,6 +40,7 @@ No hay sistemas externos ni procesos automáticos en el MVP.
 | BR-011 | Los registros con historial (productos, ingredientes, clientes) no se borran, se **desactivan**, para no romper pedidos y reportes pasados. |
 | BR-014 | **Saldo de una cuenta** = saldo inicial + lo que entró − lo que salió desde la fecha de inicio. Entra: cobros (pagos y abonos), entradas y aportes de dueños. Sale: gastos (incluidas las compras), salidas y retiros de dueños. Las transferencias entre cuentas y los ajustes de cuadre mueven dinero sin ser venta ni gasto. El saldo no se guarda: se suma, igual que el stock (BR-007). Lo anterior a la fecha de inicio ya está en el saldo inicial. |
 | BR-015 | Un **retiro de dueño** no es gasto y un **aporte de dueño** no es venta: cambian el saldo de la cuenta pero no la ganancia (BR-010). Las entradas y salidas manuales tampoco cuentan como venta ni gasto. |
+| BR-016 | **Ventas del período** = total de los pedidos no cancelados con **fecha de entrega** en el período, entregados o no. Se separa en entregado y por entregar, y en ya pagado (incluye adelantos) y falta por cobrar. Es distinto de "Vendido" (BR-010), que solo cuenta lo entregado según el día real de entrega. |
 
 ## Requisitos funcionales
 
@@ -123,6 +124,7 @@ No hay sistemas externos ni procesos automáticos en el MVP.
 | FR-071 | El resumen muestra unidades vendidas por producto en el período. | MVP-8 | Muestra "Pollo: 120, Res: 80, Queso: 45" para la semana. | Should |
 | FR-072 | El resumen separa lo cobrado por método (efectivo / transferencia). | MVP-8 | Permite cuadrar el efectivo en mano. | Should |
 | FR-073 | El dueño puede exportar pedidos, pagos y gastos a CSV. | NFR-R-002 | Se descarga un archivo abrible en Excel/Sheets. | Could |
+| FR-074 | Finanzas muestra las **ventas del período** (BR-016): el total de los pedidos con entrega en el período, cuánto ya se entregó y cuánto falta por entregar, cuánto ya se pagó y cuánto falta por cobrar. Finanzas abre en el mes. | Pedido del dueño (2026-12-16) | En el mes, un pedido nuevo de RD$50 para hoy, sin pagar, sube en RD$50 el total, "Por entregar" y "Falta por cobrar". | Must |
 
 ### Cuentas y saldos (Finanzas completo, fase 1)
 

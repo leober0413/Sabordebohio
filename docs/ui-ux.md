@@ -12,7 +12,7 @@
 3. **Números, no texto.** Cantidades con botones **− / +** grandes en vez de teclear; en pedidos y tandas, **+12** suma una docena de un toque y debajo del sabor se lee "2 docenas y 4". Montos con teclado numérico.
 4. **Lo urgente arriba.** Pedidos atrasados y alertas de stock bajo aparecen primero, con color, sin que haya que buscarlos.
 5. **Feedback inmediato.** Cada acción responde al instante (actualización optimista) y confirma con un aviso breve; errores claros en español, sin jerga.
-6. **Deshacer en vez de preguntar.** Acciones reversibles (marcar entregado, registrar pago) muestran "Deshacer" durante unos segundos en lugar de un diálogo "¿Está seguro?". Solo lo destructivo pide confirmación.
+6. **Confirmar lo importante y poder deshacer.** Marcar listo, entregar y registrar un pago abren una ventana que dice qué va a pasar (de quién es el pedido, cuánto se cobra y en qué cuenta, o cuánto queda debiendo) con "Volver" y el botón de la acción (DEC-011). Después, el aviso sigue ofreciendo "Deshacer" unos segundos. Las demás acciones reversibles solo muestran "Deshacer", sin diálogo "¿Está seguro?". El pago que se elige al crear un pedido no pide confirmación, para no frenar el registro (NFR-U-001).
 7. **Estados vacíos útiles.** Una lista vacía explica qué hacer ("Aún no hay pedidos hoy — toca + para crear uno").
 8. **Responsive real (NFR-U-005).** Celular: barra de navegación inferior. PC: menú lateral, tablas y resumen en columnas.
 9. **Accesible.** Contraste suficiente, tamaños de texto legibles, no depender solo del color (la alerta lleva icono y texto).
@@ -83,7 +83,7 @@ El botón **[+]** central abre un menú rápido: *Nuevo pedido* (principal) · *
 
 **Fiado**: clientes con saldo, ordenados por antigüedad; "Registrar abono".
 
-**Finanzas**: selector Día / Semana / Mes; tarjetas: Vendido · Cobrado · Por cobrar · Gastos · Ganancia aprox.; desglose por producto y por método de pago.
+**Finanzas**: selector Día / Semana / Mes (abre en Mes); arriba, la tarjeta **Ventas del mes** (BR-016): total de los pedidos con entrega en el período, barra de lo entregado, y Entregado · Por entregar · Ya pagado · Falta por cobrar; luego las tarjetas: Vendido · Cobrado · Por cobrar · Gastos · Ganancia aprox.; desglose por producto y por método de pago.
 
 **Cuentas** (FR-090 a FR-095, DEC-010)
 - Arriba tres accesos de un toque: *Entrada* · *Salida* · *Mover*. Debajo, el **total disponible** y una fila por cuenta con su saldo; las que no tienen saldo inicial dicen "Falta el saldo inicial" con la etiqueta *Configurar*, y las que están en negativo lo dicen con texto, no solo en rojo.

@@ -4,11 +4,13 @@ import { Link, useParams } from 'react-router'
 
 import { CargandoLista, ErrorCarga } from '@/components/Cargando'
 import { PageHeader } from '@/components/PageHeader'
-import { destinoCobro, useCuentas } from '@/features/cuentas/queries'
+import { useConfirmar } from '@/components/useConfirmar'
+import { cuentaPorDefecto, destinoCobro, useCuentas } from '@/features/cuentas/queries'
 import { SelectorCuenta } from '@/features/cuentas/SelectorCuenta'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { PagosPedido } from '@/features/pagos/PagosPedido'
+import { textoEntrega, textoListo } from '@/features/pedidos/confirmaciones'
 import { EstadoBadge } from '@/features/pedidos/EstadoBadge'
 import { useCambiarEstado, usePedido } from '@/features/pedidos/queries'
 import { NOMBRE_GRUPO, nombreLinea, type EstadoPedido, type Pedido } from '@/features/pedidos/tipos'
@@ -148,6 +150,17 @@ function Acciones({ pedido }: { pedido: Pedido }) {
   const pago = debe && cobro !== 'no' ? { ...destinoCobro(cobro, cuentas), monto: null } : null
   const ir = (estado: EstadoPedido, hechoAlMomento = false) =>
     cambiar.mutate({ pedido, estado, hechoAlMomento, pago: estado === 'entregado' ? pago : null })
+  // Entregar y marcar listo piden confirmación (docs/ui-ux.md §1.6); el resto no.
+  const { confirmar, dialogo } = useConfirmar()
+  const cuentaCobro = cobro ? cuentas?.find((c) => c.id === cobro) : cuentaPorDefecto(cuentas)
+  const entregar = (hechoAlMomento = false) =>
+    confirmar({
+      ...textoEntrega(pedido, {
+        cobro: pago ? { monto: pedido.saldo, cuenta: cuentaCobro?.nombre ?? 'Efectivo' } : null,
+        hechoAlMomento,
+      }),
+      onConfirmar: () => ir('entregado', hechoAlMomento),
+    })
   const ocupado = cambiar.isPending
 
   return (
@@ -167,10 +180,10 @@ function Acciones({ pedido }: { pedido: Pedido }) {
               />
             </div>
           )}
-          <Button size="lg" disabled={ocupado} onClick={() => ir('entregado')}>
+          <Button size="lg" disabled={ocupado} onClick={() => entregar()}>
             {pago ? `Entregar y cobrar ${formatDinero(pedido.saldo)}` : 'Entregar'}
           </Button>
-          <Button variant="outline" disabled={ocupado} onClick={() => ir('entregado', true)}>
+          <Button variant="outline" disabled={ocupado} onClick={() => entregar(true)}>
             Entregar · hecho al momento
           </Button>
           <p className="text-xs text-muted-foreground">
@@ -179,7 +192,11 @@ function Acciones({ pedido }: { pedido: Pedido }) {
         </>
       )}
       {pedido.estado === 'pendiente' && (
-        <Button variant="secondary" disabled={ocupado} onClick={() => ir('listo')}>
+        <Button
+          variant="secondary"
+          disabled={ocupado}
+          onClick={() => confirmar({ ...textoListo(pedido), onConfirmar: () => ir('listo') })}
+        >
           Marcar listo
         </Button>
       )}
@@ -207,6 +224,7 @@ function Acciones({ pedido }: { pedido: Pedido }) {
           Cancelar pedido
         </Button>
       )}
+      {dialogo}
     </div>
   )
 }

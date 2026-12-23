@@ -1,8 +1,10 @@
 import { Link } from 'react-router'
 
 import { Button } from '@/components/ui/button'
+import { useConfirmar } from '@/components/useConfirmar'
 import { PagoBadge } from '@/features/pagos/PagoBadge'
 import { EstadoBadge } from '@/features/pedidos/EstadoBadge'
+import { textoEntrega, textoListo } from '@/features/pedidos/confirmaciones'
 import { useCambiarEstado } from '@/features/pedidos/queries'
 import { resumenLineas, SIGUIENTE_ACCION, type Pedido } from '@/features/pedidos/tipos'
 import { formatDinero } from '@/lib/dinero'
@@ -12,6 +14,7 @@ import { cn } from '@/lib/utils'
 /** Vista de PC (NFR-U-005): los pedidos del día en tabla. */
 export function PedidosTabla({ pedidos }: { pedidos: Pedido[] }) {
   const cambiar = useCambiarEstado()
+  const { confirmar, dialogo } = useConfirmar()
   return (
     <div className="overflow-hidden rounded-xl border bg-card">
       <table className="w-full text-sm">
@@ -88,7 +91,12 @@ export function PedidosTabla({ pedidos }: { pedidos: Pedido[] }) {
                       size="sm"
                       className="min-h-9"
                       variant={accion.estado === 'entregado' ? 'default' : 'secondary'}
-                      onClick={() => cambiar.mutate({ pedido: p, estado: accion.estado })}
+                      onClick={() =>
+                        confirmar({
+                          ...(accion.estado === 'entregado' ? textoEntrega(p) : textoListo(p)),
+                          onConfirmar: () => cambiar.mutate({ pedido: p, estado: accion.estado }),
+                        })
+                      }
                       aria-label={`${accion.etiqueta}: pedido de ${p.cliente_nombre}`}
                     >
                       {accion.etiqueta}
@@ -100,6 +108,7 @@ export function PedidosTabla({ pedidos }: { pedidos: Pedido[] }) {
           })}
         </tbody>
       </table>
+      {dialogo}
     </div>
   )
 }

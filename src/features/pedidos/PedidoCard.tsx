@@ -2,8 +2,10 @@ import { Bike, Clock, Store } from 'lucide-react'
 import { Link } from 'react-router'
 
 import { Button } from '@/components/ui/button'
+import { useConfirmar } from '@/components/useConfirmar'
 import { PagoBadge } from '@/features/pagos/PagoBadge'
 import { EstadoBadge } from '@/features/pedidos/EstadoBadge'
+import { textoEntrega, textoListo } from '@/features/pedidos/confirmaciones'
 import { useCambiarEstado } from '@/features/pedidos/queries'
 import { resumenLineas, SIGUIENTE_ACCION, type Pedido } from '@/features/pedidos/tipos'
 import { formatDinero } from '@/lib/dinero'
@@ -19,6 +21,7 @@ export function PedidoCard({
 }) {
   const cambiar = useCambiarEstado()
   const accion = SIGUIENTE_ACCION[pedido.estado]
+  const { confirmar, dialogo } = useConfirmar()
 
   return (
     <article
@@ -73,12 +76,18 @@ export function PedidoCard({
         <Button
           className="relative z-10 min-w-24"
           variant={accion.estado === 'entregado' ? 'default' : 'secondary'}
-          onClick={() => cambiar.mutate({ pedido, estado: accion.estado })}
+          onClick={() =>
+            confirmar({
+              ...(accion.estado === 'entregado' ? textoEntrega(pedido) : textoListo(pedido)),
+              onConfirmar: () => cambiar.mutate({ pedido, estado: accion.estado }),
+            })
+          }
           aria-label={`${accion.etiqueta}: pedido de ${pedido.cliente_nombre}`}
         >
           {accion.etiqueta}
         </Button>
       )}
+      {dialogo}
     </article>
   )
 }

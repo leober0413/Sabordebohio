@@ -449,3 +449,30 @@ El dueño pidió un sistema de finanzas completo: cuánto hay en cada banco y en
 - "Cuadrar" registra la diferencia como ajuste: si algo no se anotó, el saldo se corrige sin editar nada.
 - Las fases siguientes (movimientos, por cobrar, por pagar y tablero por mes, `roadmap.md`) leen de `v_movimientos_cuentas`.
 
+## DEC-011 — Confirmar antes de marcar listo, entregar y registrar un pago
+
+- **Status:** ADOPTED (2026-12-23 — pedido del dueño, aprobó la propuesta)
+- **Date:** 2026-12-23
+- **Domain:** UX
+- **Related decisions:** docs/ui-ux.md §1.6, NFR-U-001, FR-022, FR-025, FR-040, FR-041
+
+### Decision
+
+Marcar un pedido como listo, entregarlo y registrar un pago abren una ventana de confirmación que dice qué va a pasar, con "Volver" y el botón de la acción. Aplica en el detalle del pedido, en los botones rápidos de Inicio y Pedidos, en la tabla de la PC y en los botones de cobro del pedido (también "Cobrar otro monto"). El aviso con "Deshacer" se mantiene después de confirmar.
+
+### Context
+
+El dueño pidió confirmar esas acciones para no hacerlas por accidente. Antes la regla era "Deshacer en vez de preguntar", pero un toque sin querer en "Entregar" descuenta stock y puede cobrar, y no siempre se ve el aviso a tiempo para deshacerlo.
+
+### Alternatives
+
+| Alternativa | Estado | Razón |
+|---|---|---|
+| Ventana de confirmación y además "Deshacer" | ADOPTED | Evita el toque sin querer y deja corregir si se confirmó mal. |
+| Solo la ventana, sin "Deshacer" | REJECTED | Un error confirmado obligaría a buscar cómo revertirlo. |
+| Solo "Deshacer" (regla anterior) | REJECTED | No evitaba los toques sin querer. |
+
+### Consequences
+
+- Esas tres acciones llevan un toque más. El pago que se elige al crear un pedido no pide confirmación, para mantener el registro en menos de 30 segundos (NFR-U-001).
+- Las demás acciones (cancelar, revertir entrega, abonos, anulaciones, movimientos de cuentas) siguen igual por ahora.

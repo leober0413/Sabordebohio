@@ -3,14 +3,21 @@ import { useState, type FormEvent } from 'react'
 
 import { FieldError } from '@/components/FieldError'
 import { Button } from '@/components/ui/button'
+import { useConfirmar } from '@/components/useConfirmar'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { ICONO_CUENTA } from '@/features/cuentas/iconos'
-import { destinoCobro, metodoDeCuenta, useCuentas } from '@/features/cuentas/queries'
+import {
+  cuentaPorDefecto,
+  destinoCobro,
+  metodoDeCuenta,
+  useCuentas,
+} from '@/features/cuentas/queries'
 import { SelectorCuenta } from '@/features/cuentas/SelectorCuenta'
 import { PagoBadge } from '@/features/pagos/PagoBadge'
 import { useAnularPago, usePagosPedido, useRegistrarPago } from '@/features/pagos/queries'
+import { textoPago } from '@/features/pedidos/confirmaciones'
 import { ETIQUETA_METODO, type Pedido } from '@/features/pedidos/tipos'
 import { formatDinero } from '@/lib/dinero'
 import { formatFechaRelativa } from '@/lib/fechas'
@@ -25,6 +32,8 @@ export function PagosPedido({ pedido }: { pedido: Pedido }) {
   const anular = useAnularPago()
   const cuentas = useCuentas().data?.filter((c) => c.activo)
   const [otroMonto, setOtroMonto] = useState(false)
+  // Registrar un pago pide confirmación (docs/ui-ux.md §1.6); el aviso trae "Deshacer".
+  const { confirmar, dialogo } = useConfirmar()
 
   const puedeCobrar = pedido.estado !== 'cancelado' && pedido.saldo > 0
 
@@ -56,11 +65,15 @@ export function PagosPedido({ pedido }: { pedido: Pedido }) {
                     variant={i === 0 ? 'default' : 'secondary'}
                     disabled={registrar.isPending}
                     onClick={() =>
-                      registrar.mutate({
-                        pedidoId: pedido.id,
-                        monto: pedido.saldo,
-                        metodo: metodoDeCuenta(c.tipo),
-                        cuenta_id: c.id,
+                      confirmar({
+                        ...textoPago(pedido, pedido.saldo, c.nombre),
+                        onConfirmar: () =>
+                          registrar.mutate({
+                            pedidoId: pedido.id,
+                            monto: pedido.saldo,
+                            metodo: metodoDeCuenta(c.tipo),
+                            cuenta_id: c.id,
+                          }),
                       })
                     }
                   >
@@ -119,6 +132,7 @@ export function PagosPedido({ pedido }: { pedido: Pedido }) {
             })}
           </ul>
         )}
+        {dialogo}
       </CardContent>
     </Card>
   )
@@ -149,6 +163,7 @@ function OtroMonto({ pedido, onListo }: { pedido: Pedido; onListo: () => void })
   const cuentas = useCuentas().data
   const [cuenta, setCuenta] = useState('')
   const [error, setError] = useState<string>()
+  const { confirmar, dialogo } = useConfirmar()
 
   const onSubmit = (e: FormEvent) => {
     e.preventDefault()
@@ -159,10 +174,17 @@ function OtroMonto({ pedido, onListo }: { pedido: Pedido; onListo: () => void })
       return setError(`No puede ser más de lo que debe (${formatDinero(pedido.saldo)}).`)
     }
     setError(undefined)
-    registrar.mutate(
-      { pedidoId: pedido.id, monto: Number(monto), ...destinoCobro(cuenta, cuentas) },
-      { onSuccess: onListo },
-    )
+    const nombreCuenta =
+      (cuenta ? cuentas?.find((c) => c.id === cuenta) : cuentaPorDefecto(cuentas))?.nombre ??
+      'Efectivo'
+    confirmar({
+      ...textoPago(pedido, Number(monto), nombreCuenta),
+      onConfirmar: () =>
+        registrar.mutate(
+          { pedidoId: pedido.id, monto: Number(monto), ...destinoCobro(cuenta, cuentas) },
+          { onSuccess: onListo },
+        ),
+    })
   }
 
   return (
@@ -190,6 +212,7 @@ function OtroMonto({ pedido, onListo }: { pedido: Pedido; onListo: () => void })
           Registrar pago
         </Button>
       </div>
+      {dialogo}
     </form>
   )
 }

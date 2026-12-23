@@ -54,6 +54,7 @@
 | 4 crudas + 2 fritas | 330 (cada grupo con su tarifa) |
 
 - Cuentas y saldos (BR-014, BR-015), en `supabase/tests/11_cuentas.test.sql`: cuenta por defecto según el método; con cuenta, el método sale de ella; abonos y compras van a la cuenta elegida; lo anterior a la fecha de inicio no cuenta; un cobro anulado deja de contar; entradas, salidas, retiros (con su dueño) y aportes; una transferencia mueve las dos cuentas y anularla deshace las dos; el cuadre registra la diferencia y no repite si ya cuadra; una cuenta desactivada no recibe movimientos; el intruso no ve ni registra nada.
+- Ventas del período (BR-016), en `supabase/tests/12_ventas_periodo.test.sql`: suma entregados y por entregar con fecha de entrega en el período, sin cancelados ni pedidos de otro mes; separa lo pagado (con adelantos) de lo que falta por cobrar; "Vendido" sigue contando solo lo entregado.
 
 ### 2. Lógica del frontend — Vitest
 
