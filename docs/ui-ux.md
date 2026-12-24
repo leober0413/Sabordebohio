@@ -61,8 +61,8 @@ El botón **[+]** central abre un menú rápido: *Nuevo pedido* (principal) · *
 
 **Inicio** (tablero, DEC-008; antes "Hoy")
 - Franja de alertas: atrasados (rojo) y stock bajo (ámbar), cada una toca para ver detalle.
-- Indicadores de lo que falta entregar: pedidos, catibías, faltan por producir y por cobrar (FR-034).
-- **Producción**: por sabor, requeridas en los pedidos por entregar frente a hechas (stock), con barra, "Faltan N" o "Cubierto" y el %.
+- Indicadores: pedidos pendientes (con cuántos listos quedan sin entregar), catibías pendientes, faltan por producir y por cobrar de los pendientes y listos (FR-034, DEC-008).
+- **Producción**: por sabor, requeridas en los pedidos pendientes frente a hechas (stock libre, sin lo apartado para pedidos listos), con barra, "Faltan N" o "Cubierto", el % y cuántas hay apartadas en listos.
 - **Por cliente**: tabla con catibías por sabor, unidades, total y por cobrar de lo pendiente; cada nombre lleva a su ficha.
 - En PC: lo de hoy a la izquierda, Producción a la derecha y Por cliente a todo el ancho debajo.
 - "A preparar hoy": Pollo 7 · Res 4 · Queso 3 (FR-032).

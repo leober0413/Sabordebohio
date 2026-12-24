@@ -9,17 +9,27 @@ function sumaLineas(pedidos: Pedido[], incluir: (l: LineaPedido) => boolean): nu
 }
 
 /**
- * Cálculos del inicio (FR-034) sobre los pedidos pendientes y listos: lo que
- * falta entregar. Las catibías de un pedido listo siguen contando en el stock
- * hasta que se entrega (BR-005), así que también cuentan como requeridas.
+ * Cálculos del inicio (FR-034, DEC-008). Lo que falta producir sale solo de los
+ * pedidos *pendientes*: los *listos* ya están hechos. Como las catibías de un
+ * pedido listo siguen en el stock hasta entregarlo (BR-005), ese stock está
+ * apartado y no cubre a los pendientes: stock libre = stock − listos.
  */
+
+function porProducto(pedidos: Pedido[]): Map<string, number> {
+  const m = new Map<string, number>()
+  for (const p of pedidos)
+    for (const l of p.lineas) m.set(l.producto_id, (m.get(l.producto_id) ?? 0) + l.cantidad)
+  return m
+}
 
 export interface ProduccionSabor {
   id: string
   nombre: string
-  /** Catibías en pedidos por entregar. */
+  /** Catibías en pedidos pendientes. */
   requeridas: number
-  /** Stock actual (nunca negativo para estos cálculos). */
+  /** Catibías apartadas en pedidos listos (ya hechas, en el stock). */
+  apartadas: number
+  /** Stock libre: stock − apartadas (nunca negativo para estos cálculos). */
   enStock: number
   /** Lo que falta producir para cubrir los pedidos. */
   faltan: number
@@ -29,21 +39,25 @@ export interface ProduccionSabor {
   cubierto: number | null
 }
 
-export function produccionPorSabor(pedidos: Pedido[], stock: StockProducto[]): ProduccionSabor[] {
-  const requeridas = new Map<string, number>()
-  for (const p of pedidos)
-    for (const l of p.lineas)
-      requeridas.set(l.producto_id, (requeridas.get(l.producto_id) ?? 0) + l.cantidad)
+export function produccionPorSabor(
+  pendientes: Pedido[],
+  listos: Pedido[],
+  stock: StockProducto[],
+): ProduccionSabor[] {
+  const requeridas = porProducto(pendientes)
+  const apartadas = porProducto(listos)
 
   return stock
-    .filter((s) => s.activo || requeridas.has(s.id))
+    .filter((s) => s.activo || requeridas.has(s.id) || apartadas.has(s.id))
     .map((s) => {
       const r = requeridas.get(s.id) ?? 0
-      const enStock = Math.max(0, s.stock)
+      const a = apartadas.get(s.id) ?? 0
+      const enStock = Math.max(0, s.stock - a)
       return {
         id: s.id,
         nombre: s.nombre,
         requeridas: r,
+        apartadas: a,
         enStock,
         faltan: Math.max(0, r - enStock),
         sobran: Math.max(0, enStock - r),
@@ -95,21 +109,30 @@ export function pendientesPorCliente(pedidos: Pedido[]): PendienteCliente[] {
 }
 
 export interface Indicadores {
+  /** Pedidos pendientes (sin los listos). */
   pedidos: number
-  /** Catibías (crudas y fritas) por entregar. */
+  /** Pedidos listos sin entregar. */
+  listos: number
+  /** Catibías (crudas y fritas) en los pedidos pendientes. */
   unidades: number
-  /** Hojuelas por entregar: no son catibías y se cuentan aparte. */
+  /** Hojuelas en los pedidos pendientes: no son catibías y se cuentan aparte. */
   hojuelas: number
   faltan: number
+  /** Saldo de todo lo que falta entregar: pendientes y listos. */
   porCobrar: number
 }
 
-export function indicadores(pedidos: Pedido[], produccion: ProduccionSabor[]): Indicadores {
+export function indicadores(
+  pendientes: Pedido[],
+  listos: Pedido[],
+  produccion: ProduccionSabor[],
+): Indicadores {
   return {
-    pedidos: pedidos.length,
-    unidades: sumaLineas(pedidos, (l) => l.tipo !== 'hojuela'),
-    hojuelas: sumaLineas(pedidos, (l) => l.tipo === 'hojuela'),
+    pedidos: pendientes.length,
+    listos: listos.length,
+    unidades: sumaLineas(pendientes, (l) => l.tipo !== 'hojuela'),
+    hojuelas: sumaLineas(pendientes, (l) => l.tipo === 'hojuela'),
     faltan: produccion.reduce((a, s) => a + s.faltan, 0),
-    porCobrar: pedidos.reduce((a, p) => a + p.saldo, 0),
+    porCobrar: [...pendientes, ...listos].reduce((a, p) => a + p.saldo, 0),
   }
 }

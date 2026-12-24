@@ -13,12 +13,18 @@ export function IndicadoresInicio({ datos }: { datos: Indicadores }) {
   return (
     <dl aria-label="Resumen de lo pendiente" className="grid grid-cols-2 gap-3 lg:grid-cols-4">
       <Indicador
-        titulo="Pedidos por entregar"
+        titulo="Pedidos pendientes"
         valor={String(datos.pedidos)}
-        nota="Pendientes y listos"
+        nota={
+          datos.listos === 0
+            ? 'Sin contar los listos'
+            : datos.listos === 1
+              ? 'Y 1 listo sin entregar'
+              : `Y ${datos.listos} listos sin entregar`
+        }
       />
       <Indicador
-        titulo="Catibías por entregar"
+        titulo="Catibías pendientes"
         valor={String(datos.unidades)}
         nota={
           datos.hojuelas > 0
@@ -29,10 +35,14 @@ export function IndicadoresInicio({ datos }: { datos: Indicadores }) {
       <Indicador
         titulo="Faltan por producir"
         valor={String(datos.faltan)}
-        nota={datos.faltan === 0 ? 'El stock cubre todo' : 'Restando lo que hay en stock'}
+        nota={datos.faltan === 0 ? 'El stock cubre los pendientes' : 'Restando el stock libre'}
         destacar={datos.faltan > 0}
       />
-      <Indicador titulo="Por cobrar" valor={formatDinero(datos.porCobrar)} nota="En esos pedidos" />
+      <Indicador
+        titulo="Por cobrar"
+        valor={formatDinero(datos.porCobrar)}
+        nota="Pendientes y listos"
+      />
     </dl>
   )
 }
@@ -77,12 +87,13 @@ export function ProduccionCard({ sabores }: { sabores: ProduccionSabor[] }) {
       <CardHeader>
         <CardTitle>Producción</CardTitle>
         <CardDescription>
-          Catibías requeridas en los pedidos por entregar y cuántas ya están hechas.
+          Catibías de los pedidos pendientes y cuántas ya hay en stock, sin contar las apartadas
+          para pedidos listos.
         </CardDescription>
       </CardHeader>
       <CardContent>
         {conPedidos.length === 0 ? (
-          <p className="text-sm text-muted-foreground">No hay pedidos por entregar.</p>
+          <p className="text-sm text-muted-foreground">No hay pedidos pendientes por producir.</p>
         ) : (
           <ul aria-label="Producción por sabor" className="flex flex-col gap-4">
             {conPedidos.map((s) => (
@@ -126,6 +137,7 @@ function FilaProduccion({ sabor: s }: { sabor: ProduccionSabor }) {
       <p className="text-xs text-muted-foreground tabular">
         Requeridas {s.requeridas} · Hechas {hechas} · {pct}%
         {s.sobran > 0 && ` · sobran ${s.sobran} en stock`}
+        {s.apartadas > 0 && ` · ${s.apartadas} apartadas en listos`}
       </p>
     </li>
   )
@@ -142,7 +154,8 @@ export function ClientesPendientesCard({
   clientes: PendienteCliente[]
   sabores: ProduccionSabor[]
 }) {
-  const columnas = sabores.filter((s) => s.requeridas > 0)
+  // Por cliente sigue mostrando todo lo que falta entregar (pendientes y listos).
+  const columnas = sabores.filter((s) => clientes.some((c) => (c.cantidades[s.id] ?? 0) > 0))
   const suma = (f: (c: PendienteCliente) => number) => clientes.reduce((a, c) => a + f(c), 0)
   const num = 'px-2 py-2 text-right tabular'
 
