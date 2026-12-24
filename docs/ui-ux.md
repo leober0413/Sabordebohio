@@ -85,8 +85,9 @@ El botón **[+]** central abre un menú rápido: *Nuevo pedido* (principal) · *
 
 **Finanzas**: selector Día / Semana / Mes (abre en Mes); arriba, la tarjeta **Ventas del mes** (BR-016): total de los pedidos con entrega en el período, barra de lo entregado, y Entregado · Por entregar · Ya pagado · Falta por cobrar; luego las tarjetas: Vendido · Cobrado · Por cobrar · Gastos · Ganancia aprox.; desglose por producto y por método de pago.
 
-**Cuentas** (FR-090 a FR-095, DEC-010)
+**Cuentas** (FR-090 a FR-096, DEC-010)
 - Arriba tres accesos de un toque: *Entrada* · *Salida* · *Mover*. Debajo, el **total disponible** y una fila por cuenta con su saldo; las que no tienen saldo inicial dicen "Falta el saldo inicial" con la etiqueta *Configurar*, y las que están en negativo lo dicen con texto, no solo en rojo.
+- Debajo de las cuentas, el **registro de movimientos** de todas las cuentas (FR-096), lo más nuevo arriba, con un filtro por acción: *Todas* · *Entradas* · *Salidas* · *Mover* · *Cuadres*. Cada fila dice la acción y la nota, la cuenta (en *Mover*, "Origen → Destino" en una sola fila), la fecha, quién lo registró y si está anulado (tachado). Arriba de la lista, cuántos son y cuánto entró y salió (sin anulados ni lo movido entre cuentas). Tocar una fila abre la cuenta, donde se puede anular. Cobros y gastos no van aquí: tienen su pantalla.
 - Ficha de la cuenta: si falta, el formulario del saldo inicial ("Había RD$ … al empezar el día …"). Si no, el saldo con lo inicial, lo que entró y lo que salió, y los botones *Cuadrar* (escribe cuánto hay de verdad y la app dice "Faltan RD$50" o "Sobran…" antes de guardar) y *Editar* (nombre, saldo inicial, desactivar).
 - Movimientos de la cuenta, lo más nuevo arriba: cobros y abonos llevan al pedido o al cliente, los gastos a Gastos; las entradas, salidas, retiros, aportes, transferencias y cuadres se anulan ahí mismo.
 - *Mover dinero*: Entrada (otra entrada o aporte de dueño) · Salida (otra salida o retiro de dueño, con un enlace a Gastos para lo que es gasto del negocio) · Mover (de qué cuenta a cuál). El dueño que retira o aporta se elige con un toque; por defecto, quien registra.

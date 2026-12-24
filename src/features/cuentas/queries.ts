@@ -57,6 +57,8 @@ export interface MovimientoCuenta {
   transferencia_id: string | null
   anulado_en: string | null
   creado_en: string
+  /** Quién lo registró (perfil). */
+  creado_por: string | null
 }
 
 type FilaMovimiento = Database['public']['Views']['v_movimientos_cuentas']['Row']
@@ -75,8 +77,42 @@ function aMovimiento(f: FilaMovimiento): MovimientoCuenta {
     transferencia_id: f.transferencia_id,
     anulado_en: f.anulado_en,
     creado_en: f.creado_en ?? '',
+    creado_por: f.creado_por,
   }
 }
+
+/** Lo que se registra en Cuentas (no cobros ni gastos, que tienen su pantalla). */
+export const MANUALES: TipoMovCuenta[] = [
+  'entrada',
+  'salida',
+  'transferencia',
+  'ajuste',
+  'retiro',
+  'aporte',
+]
+
+/**
+ * Registro de lo que se hizo en Cuentas, de todas las cuentas, incluidos los
+ * anulados, para revisarlo y auditarlo (FR-096). Los más recientes primero.
+ */
+export function useMovimientosManuales() {
+  return useQuery({
+    queryKey: ['cuentas', 'registro'],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('v_movimientos_cuentas')
+        .select('*')
+        .in('origen', MANUALES)
+        .order('fecha', { ascending: false })
+        .order('creado_en', { ascending: false })
+        .limit(LIMITE_REGISTRO)
+      if (error) throw error
+      return data.map(aMovimiento)
+    },
+  })
+}
+
+export const LIMITE_REGISTRO = 300
 
 /** Lo que mueve dinero cambia los saldos y las finanzas. */
 export function invalidarCuentas(queryClient: QueryClient) {
