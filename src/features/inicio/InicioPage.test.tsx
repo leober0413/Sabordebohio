@@ -106,7 +106,8 @@ describe('InicioPage', () => {
     expect(screen.getByRole('region', { name: 'Atrasados' })).toHaveTextContent('Ana')
   })
 
-  // FR-034: el tablero con lo que falta entregar, por sabor y por cliente.
+  // FR-034, DEC-008: lo que falta producir sale de los pendientes; el pedido
+  // listo ya está hecho y aparta su stock. Por cliente muestra los dos.
   it('muestra indicadores, producción por sabor y pendiente por cliente', () => {
     estado.pedidos = []
     estado.stock = []
@@ -135,6 +136,7 @@ describe('InicioPage', () => {
       pedido({
         cliente_id: 'c2',
         cliente_nombre: 'Awilda',
+        estado: 'listo',
         unidades: 12,
         total: 550,
         saldo: 0,
@@ -152,19 +154,20 @@ describe('InicioPage', () => {
     renderConProveedores(<InicioPage />)
 
     const resumen = screen.getByLabelText('Resumen de lo pendiente')
-    expect(resumen).toHaveTextContent('Pedidos por entregar2')
-    expect(resumen).toHaveTextContent('Catibías por entregar24')
-    expect(resumen).toHaveTextContent('Faltan por producir8')
-    expect(resumen).toHaveTextContent('Por cobrarRD$600.00')
+    expect(resumen).toHaveTextContent('Pedidos pendientes1Y 1 listo sin entregar')
+    expect(resumen).toHaveTextContent('Catibías pendientes12')
+    // Pollo: 10 en stock, todas apartadas para el listo de 12 → faltan las 6 de Karen.
+    expect(resumen).toHaveTextContent('Faltan por producir6')
+    expect(resumen).toHaveTextContent('Por cobrarRD$600.00Pendientes y listos')
 
     const produccion = screen.getByRole('list', { name: 'Producción por sabor' })
-    expect(produccion).toHaveTextContent('PolloFaltan 8')
-    expect(produccion).toHaveTextContent('Requeridas 18 · Hechas 10 · 56%')
+    expect(produccion).toHaveTextContent('PolloFaltan 6')
+    expect(produccion).toHaveTextContent('Requeridas 6 · Hechas 0 · 0% · 12 apartadas en listos')
     expect(produccion).toHaveTextContent('ResCubierto')
     expect(produccion).toHaveTextContent('sobran 24 en stock')
     expect(screen.getByRole('meter', { name: 'Pollo: hechas' })).toHaveAttribute(
       'aria-valuenow',
-      '10',
+      '0',
     )
 
     const filas = screen

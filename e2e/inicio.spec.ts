@@ -6,7 +6,7 @@ import { entrarComoDueno } from './helpers.ts'
 test('el inicio muestra producción por sabor y lo pendiente por cliente', async ({ page }) => {
   await entrarComoDueno(page)
 
-  await expect(page.getByLabel('Resumen de lo pendiente')).toContainText('Pedidos por entregar')
+  await expect(page.getByLabel('Resumen de lo pendiente')).toContainText('Pedidos pendientes')
   const produccion = page.getByRole('list', { name: 'Producción por sabor' })
   await expect(produccion).toBeVisible()
   await expect(produccion.getByRole('meter').first()).toBeVisible()

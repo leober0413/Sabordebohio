@@ -32,8 +32,12 @@ export function InicioPage() {
   const deHoy = todos.filter((p) => !p.atrasado)
   const preparar = aPreparar(deHoy)
   const alertas = alertasStock.data ?? []
-  const produccion = produccionPorSabor(pendientes.data ?? [], stock.data ?? [])
-  const clientes = pendientesPorCliente(pendientes.data ?? [])
+  // "Faltan por producir" cuenta solo los pendientes; los listos ya están hechos (DEC-008).
+  const porEntregar = pendientes.data ?? []
+  const soloPendientes = porEntregar.filter((p) => p.estado === 'pendiente')
+  const listos = porEntregar.filter((p) => p.estado === 'listo')
+  const produccion = produccionPorSabor(soloPendientes, listos, stock.data ?? [])
+  const clientes = pendientesPorCliente(porEntregar)
 
   return (
     <section className="flex flex-col gap-5">
@@ -73,7 +77,7 @@ export function InicioPage() {
       ) : pendientes.isError || stock.isError ? (
         <ErrorCarga que="el resumen" />
       ) : (
-        <IndicadoresInicio datos={indicadores(pendientes.data, produccion)} />
+        <IndicadoresInicio datos={indicadores(soloPendientes, listos, produccion)} />
       )}
 
       <div className="grid gap-5 lg:grid-cols-2 lg:items-start">

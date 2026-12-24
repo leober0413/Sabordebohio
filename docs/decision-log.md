@@ -391,14 +391,14 @@ El negocio vende hojuelas (la masa sin relleno) y catibías fritas, que tienen o
 
 ## DEC-008 — El inicio es un tablero con lo de hoy dentro
 
-- **Status:** ADOPTED (2026-12-10 — pedido del dueño)
+- **Status:** ADOPTED (2026-12-10 — pedido del dueño; revisado 2026-12-24: lo que falta producir sale solo de los pendientes)
 - **Date:** 2026-12-10
 - **Domain:** ui
 - **Related decisions:** FR-030, FR-031, FR-032, FR-034, NFR-U-001
 
 ### Decision
 
-La pantalla inicial pasa de "Hoy" a **Inicio**: conserva arriba las alertas y los pedidos de hoy con sus botones (*Listo* / *Entregar*), y suma un tablero con indicadores, producción por sabor y lo pendiente por cliente. Las "requeridas" son los pedidos *pendientes* y *listos* de cualquier fecha (lo que falta entregar); las "hechas" son el stock actual. Se calcula en la app sobre `v_pedidos` y `v_stock_productos`, sin migración.
+La pantalla inicial pasa de "Hoy" a **Inicio**: conserva arriba las alertas y los pedidos de hoy con sus botones (*Listo* / *Entregar*), y suma un tablero con indicadores, producción por sabor y lo pendiente por cliente. Las "requeridas" son las catibías de los pedidos *pendientes* de cualquier fecha; los *listos* ya están hechos y no cuentan como requeridas (revisión del 2026-12-24, pedido del dueño). Las "hechas" son el **stock libre**: stock actual menos lo apartado en pedidos listos. Los indicadores "Pedidos pendientes" y "Catibías pendientes" cuentan solo los pendientes; "Por cobrar" y la tabla por cliente siguen mostrando todo lo que falta entregar (pendientes y listos). Se calcula en la app sobre `v_pedidos` y `v_stock_productos`, sin migración.
 
 ### Context
 
@@ -415,7 +415,7 @@ Los dueños llevaban en un Excel una tabla dinámica por cliente y una hoja "Req
 
 ### Consequences
 
-- Las catibías de un pedido *listo* siguen en el stock hasta entregarlo (BR-005), por eso cuentan como requeridas y como hechas.
+- Las catibías de un pedido *listo* siguen en el stock hasta entregarlo (BR-005). Antes contaban como requeridas y como hechas, y el dueño veía "Faltan por producir" inflado con pedidos ya listos. Ahora apartan su stock: stock libre = stock − listos, y faltan = pendientes − stock libre. Al entregar un listo, el stock y lo apartado bajan juntos y lo que falta producir no cambia.
 - La pantalla consulta todos los pedidos por entregar cada 30 s; si algún día son cientos, pasar el cálculo a una vista o RPC.
 
 ## DEC-010 — Cuentas: el saldo se suma desde un saldo inicial, y cada peso dice su cuenta
