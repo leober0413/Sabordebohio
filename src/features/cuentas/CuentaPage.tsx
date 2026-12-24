@@ -1,15 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod'
-import {
-  ArrowDownLeft,
-  ArrowLeftRight,
-  ArrowUpRight,
-  Pencil,
-  Receipt,
-  Scale,
-  ShoppingBag,
-  UserRound,
-  Wallet,
-} from 'lucide-react'
+import { Pencil, Scale } from 'lucide-react'
 import { useState } from 'react'
 import { useForm, useWatch } from 'react-hook-form'
 import { Link, useParams } from 'react-router'
@@ -21,9 +11,10 @@ import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import { ICONO_CUENTA } from '@/features/cuentas/iconos'
+import { ICONO_CUENTA, ICONO_MOVIMIENTO } from '@/features/cuentas/iconos'
 import {
   ETIQUETA_MOVIMIENTO,
+  MANUALES,
   useActualizarCuenta,
   useAnularMovimiento,
   useCuadrar,
@@ -31,7 +22,6 @@ import {
   useMovimientosCuenta,
   type Cuenta,
   type MovimientoCuenta,
-  type OrigenMovimiento,
 } from '@/features/cuentas/queries'
 import {
   cuadreSchema,
@@ -46,28 +36,6 @@ import {
 import { formatDinero } from '@/lib/dinero'
 import { formatFechaCorta, formatFechaRelativa, hoySD } from '@/lib/fechas'
 import { cn } from '@/lib/utils'
-
-const ICONO_MOVIMIENTO: Record<OrigenMovimiento, typeof Wallet> = {
-  cobro: ShoppingBag,
-  abono: Wallet,
-  gasto: Receipt,
-  entrada: ArrowDownLeft,
-  salida: ArrowUpRight,
-  transferencia: ArrowLeftRight,
-  ajuste: Scale,
-  retiro: UserRound,
-  aporte: UserRound,
-}
-
-/** Lo que se registra en Cuentas y se puede anular aquí; cobros y gastos, en su pantalla. */
-const MANUALES: OrigenMovimiento[] = [
-  'entrada',
-  'salida',
-  'transferencia',
-  'ajuste',
-  'retiro',
-  'aporte',
-]
 
 type Panel = 'ninguno' | 'cuadrar' | 'editar'
 
@@ -388,7 +356,7 @@ function Movimientos({ cuenta }: { cuenta: Cuenta }) {
               key={`${m.origen}-${m.id}`}
               m={m}
               onAnular={
-                MANUALES.includes(m.origen) && !m.anulado_en && cuenta.activo
+                (MANUALES as string[]).includes(m.origen) && !m.anulado_en && cuenta.activo
                   ? () => anular.mutate(m.id)
                   : undefined
               }

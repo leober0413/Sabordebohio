@@ -21,6 +21,7 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { ICONO_CUENTA } from '@/features/cuentas/iconos'
 import { useCrearCuenta, useCuentas, type Cuenta } from '@/features/cuentas/queries'
+import { RegistroMovimientos } from '@/features/cuentas/RegistroMovimientos'
 import { cuentaSchema, type CuentaInput } from '@/features/cuentas/schemas'
 import { formatDinero } from '@/lib/dinero'
 import { formatFechaCorta } from '@/lib/fechas'
@@ -99,6 +100,8 @@ export function CuentasPage() {
               </ul>
             </section>
           )}
+
+          <RegistroMovimientos />
         </>
       )}
     </section>

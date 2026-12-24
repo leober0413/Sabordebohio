@@ -73,6 +73,7 @@ Contra Supabase local con seed:
 2. Cliente con dos pedidos fiados → abono → se aplica al más viejo primero.
 3. Registrar conteo de queso bajo el mínimo → aparece la alerta en "Hoy" → registrar compra → la alerta desaparece.
 4. Cuenta nueva → saldo inicial RD$1,000 → entrada, retiro de dueño, mover al efectivo y un gasto pagado con ella → cuadrar → anular la entrada → desactivarla (`e2e/cuentas.spec.ts`).
+5. Registro de movimientos en Cuentas (FR-096): entrada, salida y mover → aparecen con la cuenta y "por Leo" → el filtro por acción deja solo lo de cada tipo → la fila abre la cuenta (`e2e/cuentas.spec.ts`). La lógica (unir las dos patas de mover, filtros y totales) se prueba en `src/features/cuentas/registro.test.ts`.
 
 Se ejecutan en GitHub Actions. En las sesiones de Claude Code en la nube se usa el Chromium preinstalado mediante `PLAYWRIGHT_CHROMIUM_EXECUTABLE` (lo exporta `scripts/session-start.sh`); CI sigue siendo la referencia.
 

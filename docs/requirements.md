@@ -136,6 +136,7 @@ No hay sistemas externos ni procesos automáticos en el MVP.
 | FR-093 | El dueño registra **retiros** y **aportes** de cada dueño, aparte de los gastos (BR-015). | Pedido del dueño (respuesta 4) | Un retiro de María de RD$300 baja el Efectivo y no baja la ganancia. | Must |
 | FR-094 | El dueño **mueve dinero entre cuentas** (depositar el efectivo, sacar del cajero). | DEC-010 | Mover RD$1,000 de Efectivo a Banreservas baja uno y sube el otro; anularlo deshace los dos. | Must |
 | FR-095 | El dueño **cuadra** una cuenta escribiendo cuánto hay de verdad; la app registra un ajuste por la diferencia. | DEC-010 | Con Efectivo en RD$1,150 y RD$1,100 contados, queda un ajuste de −RD$50 y el saldo en RD$1,100; si ya cuadra, no se agrega nada. | Should |
+| FR-096 | En Cuentas, el dueño ve un **registro de movimientos** de todas las cuentas: entradas (con los aportes de dueños), salidas (con los retiros), mover entre cuentas y cuadres, con cuenta, fecha, quién lo registró y si está anulado, y lo **filtra por acción** (Todas · Entradas · Salidas · Mover · Cuadres). | Pedido del dueño (2026-12-24): llevar un registro visual y auditarlo | Tras una entrada de RD$400, una salida de RD$150 y mover RD$100 a Efectivo, "Todas" muestra las tres (el mover en una sola fila "Cuenta → Efectivo"); "Entradas" solo la entrada y "Mover" solo el mover. | Should |
 
 ### Acceso
 

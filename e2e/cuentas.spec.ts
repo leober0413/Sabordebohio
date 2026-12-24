@@ -101,3 +101,78 @@ test('cuenta nueva: saldo inicial, entrada, retiro, mover, gasto y cuadre', asyn
   await expect(page.getByRole('radio', { name: 'Efectivo' })).toBeVisible()
   await expect(page.getByRole('radio', { name: nombre })).toHaveCount(0)
 })
+
+// FR-096: registro de lo hecho en Cuentas, de todas las cuentas, filtrable por acción.
+test('registro de movimientos en Cuentas con filtro por acción', async ({ page }) => {
+  await entrarComoDueno(page)
+  const marca = Date.now()
+  const nombre = `Registro ${marca}`
+
+  await page.goto('/cuentas')
+  await page.getByRole('button', { name: 'Agregar cuenta' }).click()
+  await page.getByLabel('Nombre de la cuenta').fill(nombre)
+  await page.getByRole('button', { name: 'Crear cuenta' }).click()
+  await page
+    .getByRole('list', { name: 'Cuentas' })
+    .getByRole('link', { name: new RegExp(nombre) })
+    .click()
+  await page.getByLabel('Había (RD$)').fill('1000')
+  await page.getByRole('button', { name: 'Guardar saldo inicial' }).click()
+
+  const registrar = async (clase: 'entrada' | 'salida', monto: string, nota: string) => {
+    await page.goto(`/cuentas/movimiento?clase=${clase}`)
+    await page.getByRole('radio', { name: nombre }).click()
+    await page.getByLabel('Monto (RD$)').fill(monto)
+    await page.getByLabel('Nota (opcional)').fill(nota)
+    await page.getByRole('button', { name: 'Guardar' }).click()
+    await expect(page).toHaveURL(/\/cuentas$/)
+  }
+  await registrar('entrada', '400', `Entra ${marca}`)
+  await registrar('salida', '150', `Sale ${marca}`)
+  await page.goto('/cuentas/movimiento?clase=mover')
+  await page
+    .getByRole('radiogroup', { name: 'De qué cuenta sale' })
+    .getByRole('radio', { name: nombre })
+    .click()
+  await page
+    .getByRole('radiogroup', { name: 'A qué cuenta va' })
+    .getByRole('radio', { name: 'Efectivo' })
+    .click()
+  await page.getByLabel('Monto (RD$)').fill('100')
+  await page.getByRole('button', { name: 'Mover dinero' }).click()
+  await expect(page).toHaveURL(/\/cuentas$/)
+
+  const registro = page.getByRole('list', { name: 'Registro de movimientos' })
+  const filtro = page.getByRole('radiogroup', { name: 'Filtrar por acción' })
+  const entrada = registro.getByRole('listitem').filter({ hasText: `Entra ${marca}` })
+  const salida = registro.getByRole('listitem').filter({ hasText: `Sale ${marca}` })
+  const mover = registro.getByRole('listitem').filter({ hasText: `Mover · ${nombre} → Efectivo` })
+
+  // Todas: las tres, con la cuenta y quién lo hizo.
+  await expect(entrada).toContainText(`${nombre} · Hoy · por Leo`)
+  await expect(entrada).toContainText('+RD$400.00')
+  await expect(salida).toContainText('−RD$150.00')
+  await expect(mover).toContainText('RD$100.00')
+
+  await filtro.getByRole('radio', { name: 'Entradas' }).click()
+  await expect(entrada).toBeVisible()
+  await expect(salida).toHaveCount(0)
+  await expect(mover).toHaveCount(0)
+
+  await filtro.getByRole('radio', { name: 'Salidas' }).click()
+  await expect(salida).toBeVisible()
+  await expect(entrada).toHaveCount(0)
+
+  await filtro.getByRole('radio', { name: 'Mover' }).click()
+  await expect(mover).toBeVisible()
+  await expect(salida).toHaveCount(0)
+
+  // La fila lleva a la cuenta, donde se puede anular.
+  await filtro.getByRole('radio', { name: 'Todas' }).click()
+  await entrada.getByRole('link').click()
+  await expect(page.getByRole('heading', { level: 1, name: nombre })).toBeVisible()
+
+  // Desactivarla para no estorbar a otras pruebas.
+  await page.getByRole('button', { name: 'Editar' }).click()
+  await page.getByRole('button', { name: 'Desactivar cuenta' }).click()
+})
